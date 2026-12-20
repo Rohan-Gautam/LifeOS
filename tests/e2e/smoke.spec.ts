@@ -29,8 +29,22 @@ test('owner session',async({page})=>{
  await expect(log).toHaveClass(/primary/)
  await click('Settings')
 
+ await page.getByText('Colours',{exact:true}).click()
+ await page.locator('summary').filter({hasText:/^Accent ·/}).click()
+ await page.getByLabel('Accent',{exact:true}).fill('#facade')
+ await page.getByText('Glass',{exact:true}).click()
+ await page.getByLabel('Opacity',{exact:true}).fill('0.91')
+ await click('Save theme')
+ await expect(page.getByText('Theme saved',{exact:true})).toBeVisible()
+ await page.reload()
+ expect(await page.locator('#theme-vars').textContent()).toContain('--accent:#facade')
+ expect(await page.locator('#theme-vars').textContent()).toContain('--glass-opacity-effective:0.91')
+ await click('Settings')
  await page.getByText('Account',{exact:true}).click()
  await page.getByText('Sign out').click()
  await expect(page).toHaveURL(/login/)
 })
+
+
+
 

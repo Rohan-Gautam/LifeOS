@@ -1,7 +1,8 @@
 import {z} from 'zod'
 import {guard,ink,blend} from './contrast'
 const hex=z.string().regex(/^#[a-fA-F0-9]{6}$/),n=(max=1,min=0)=>z.number().min(min).max(max),bool=z.boolean()
-export const schema=z.object({version:z.literal(1),name:z.string().trim().min(1).max(48),mode:z.enum(['light','dark','auto']),
+const custom=z.string().max(1600).refine(s=>s.split(';').every(part=>!part.trim()||/^\s*(?:--[a-z][\w-]*|letter-spacing|font-weight|line-height|word-spacing)\s*:\s*(?:#[a-fA-F0-9]{6}|-?\d{1,4}(?:\.\d+)?(?:px|em|rem|%|s)?)\s*$/.test(part)))
+export const schema=z.object({custom:custom.optional(),version:z.literal(1),name:z.string().trim().min(1).max(48),mode:z.enum(['light','dark','auto']),
 colors:z.object({accent:hex,accent2:hex,accent3:hex,success:hex,warning:hex,danger:hex,info:hex,textBody:hex.optional(),textStrong:hex.optional(),areaColors:z.object({career:hex,education:hex,exam:hex,business:hex,money:hex,health:hex,relocation:hex})}),
 surfaces:z.object({base:hex,elev1:hex,elev2:hex}),
 background:z.object({mode:z.enum(['mesh','aurora','solid','linear','scene','image']),stops:z.array(hex).min(1).max(4),angle:n(360),animate:bool,animSpeed:n(2),grain:n(),vignette:n(),image:z.object({dataUrl:z.string().max(820000).regex(/^data:image\/webp;base64,[a-zA-Z0-9+/]+=*$/),blur:n(40),dim:n(.9),fit:z.enum(['cover','contain']),parallax:bool}).optional(),scene:z.object({variant:z.enum(['dusk','dawn','forest','ocean','city','minimal']),followTimeOfDay:bool,showStars:bool,showClouds:bool})}),
@@ -23,7 +24,8 @@ const [accent,accent2,accent3]=acc.split(' ').map(x=>'#'+x),stops=bg.split(' ').
 return schema.parse({version:1,name,mode,colors:{accent,accent2,accent3,success:'#51dec0',warning:'#ffca78',danger:'#fc819f',info:'#71b9ff',areaColors:{career:accent,education:accent3,exam:accent2,business:'#ffa371',money:'#37d9ae',health:'#a1cd67',relocation:'#ffdd99'}},surfaces:{base:stops[0],elev1:tint,elev2:blend(accent,tint,.12)},background:{mode:kind,stops,angle:135,animate:i!==5,animSpeed:1,grain:.06,vignette:.12,scene:{variant,followTimeOfDay:true,showStars:true,showClouds:true}},glass:{enabled:i!==5,tint,opacity:[.55,.6,.62,.72,.55,.9][i],blur:[22,18,16,10,20,0][i],saturate:160,borderColor:'#ffffff',borderOpacity:mode==='light'?.7:.14,highlight:.18,noise:.03,shadow:.2,glow:i===1?.35:0,glowColor:accent2,radius:i===3?16:26,level2Boost:.12,contrastGuard:'strict'},motion:{level:i===5?'off':'subtle',speed:1,ambient:true,celebrations:true,parallax:true,particles:true},typography:{pairing:'outfit-geist',scale:1,numerals:'tabular'},density:'comfortable',accessibility:{reduceTransparency:false,highContrast:false,largeText:false,dyslexiaFont:false}})
 })
 export function migrateTheme(raw:unknown){
-const obj=typeof raw==='string'?JSON.parse(raw):raw
+let obj
+try{obj=typeof raw==='string'?JSON.parse(raw):raw}catch{return presets[0]}
 const result=schema.safeParse(obj?.version===0?{...presets[0],...obj,version:1}:obj)
 return result.success?result.data:presets[0]
 }
@@ -34,10 +36,13 @@ const solid=a.reduceTransparency||!g.enabled||a.highContrast
 const fg=light?'#16162b':'#faf8ff'
 const effective=guard(tint,solid?1:g.opacity,a.highContrast?ink(tint):c.textBody||fg,a.highContrast?ink(tint):blend(fg,tint,.79),a.highContrast?'strict':g.contrastGuard)
 const [base,s=base,u=s,v=u]=b.stops
-const bg=b.mode==='solid'?(opposite?tint:base):b.mode==='linear'||b.mode==='scene'?'linear-gradient('+b.angle+'deg,'+[base,s,u,v].join(',')+')':'radial-gradient(ellipse at 85% 0%,'+v+'88,transparent 53%),radial-gradient(ellipse at 15% 20%,'+u+'a0,transparent 58%),linear-gradient('+b.angle+'deg,'+base+','+s+')'
-const vars:Record<string,string|number>={base:t.surfaces.base,bg,ink:effective.body,muted:effective.muted,accent:c.accent,second:c.accent2,third:c.accent3,on:ink(c.accent),success:c.success,warning:c.warning,danger:c.danger,info:c.info,...c.areaColors,tint,'glass-opacity-effective':effective.opacity,boost:g.level2Boost,blur:(solid?0:g.blur)+'px',sat:g.saturate+'%',line:g.borderColor,edge:a.highContrast?1:g.borderOpacity,highlight:g.highlight,shadow:g.shadow,glow:g.glow,halo:g.glowColor,radius:g.radius+'px',space:({compact:14,comfortable:22,spacious:30})[t.density]+'px',scale:t.typography.scale*(a.largeText?1.15:1),duration:m.level==='off'?'0s':(200/m.speed)+'ms',ambient:m.ambient&&m.level!=='off'&&b.animate&&b.animSpeed?'running':'paused',speed:30/(b.animSpeed||1)+'s',grain:b.grain,vignette:b.vignette}
+const family={'outfit-geist':'Outfit Variable','jakarta-inter':'Plus Jakarta Sans Variable','sora-inter':'Sora Variable','fraunces-inter':'Fraunces Variable'}[t.typography.pairing]
+const bg=b.mode==='solid'?(opposite?tint:base):b.mode==='aurora'?'radial-gradient(ellipse at 35% 0%,'+u+',transparent 65%),linear-gradient('+b.angle+'deg,'+base+','+v+','+s+')':b.mode==='linear'||b.mode==='scene'?'linear-gradient('+b.angle+'deg,'+[base,s,u,v].join(',')+')':'radial-gradient(ellipse at 85% 0%,'+v+'88,transparent 53%),radial-gradient(ellipse at 15% 20%,'+u+'a0,transparent 58%),linear-gradient('+b.angle+'deg,'+base+','+s+')'
+const vars:Record<string,string|number>={heading:a.dyslexiaFont?'Verdana':family,body:a.dyslexiaFont?'Verdana':t.typography.pairing==='outfit-geist'?'Geist Variable':'Inter Variable',celebrate:m.celebrations?'pop':'none',noise:g.noise,wall:b.mode==='image'&&b.image?'url("'+b.image.dataUrl+'")':'none',fit:b.image?.fit||'cover',dim:b.image?.dim||0,'image-blur':(b.image?.blur||0)+'px',base:t.surfaces.base,bg,ink:effective.body,muted:effective.muted,accent:c.accent,second:c.accent2,third:c.accent3,on:ink(c.accent),success:c.success,warning:c.warning,danger:c.danger,info:c.info,...c.areaColors,tint,'glass-opacity-effective':effective.opacity,boost:g.level2Boost,blur:(solid?0:g.blur)+'px',sat:g.saturate+'%',line:g.borderColor,edge:a.highContrast?1:g.borderOpacity,highlight:g.highlight,shadow:g.shadow,glow:g.glow,halo:g.glowColor,radius:g.radius+'px',space:({compact:14,comfortable:22,spacious:30})[t.density]+'px',scale:t.typography.scale*(a.largeText?1.15:1),duration:m.level==='off'?'0s':((m.level==='full'?290:170)/m.speed)+'ms',ambient:m.ambient&&m.level!=='off'&&b.animate&&b.animSpeed?'running':'paused',speed:30/(b.animSpeed||1)+'s',grain:b.grain,vignette:b.vignette}
 return {effective,css:Object.entries(vars).map(([k,x])=>'--'+k+':'+x).join(';')}
 }
-export function themeCSS(t:ThemeConfig){return ':root{'+variables(t).css+'}'+(t.mode==='auto'?'@media(prefers-color-scheme:light){:root{'+variables(t,true).css+'}}':'')}
+export function themeCSS(t:ThemeConfig){return ':root{'+variables(t).css+'}'+(t.mode==='auto'?'@media(prefers-color-scheme:light){:root{'+variables(t,true).css+'}}':'')+(t.custom?'.user-theme{'+t.custom+'}':'')}
 let frame=0
 export function applyTheme(t:ThemeConfig){cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const style=document.getElementById('theme-vars');if(style)style.textContent=themeCSS(t);document.documentElement.dataset.motion=t.motion.level})}
+
+
