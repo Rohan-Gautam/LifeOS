@@ -1,2 +1,2 @@
 # LifeOS
-Milestone A in progress. Established Next.js, TypeScript, Tailwind and offline dependency setup. Next implement the database, auth and theme engine. Network access and writes to the main Git index are blocked in this session.
+A foundation gates passed including production login/logout smoke on isolated SQLite. Neon migrated and seeded with optional DNS fallback. Next B core experience. Test coverage for auth edge cases still pending.

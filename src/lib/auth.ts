@@ -1,0 +1,17 @@
+import {cookies} from 'next/headers'
+import {redirect} from 'next/navigation'
+import {createHmac} from 'node:crypto'
+import {query,sql} from './db'
+import {migrateTheme} from './theme'
+export function digest(value:string){
+ const secret=process.env.AUTH_SECRET
+ if(!secret||secret.length<32)throw Error('Missing AUTH_SECRET')
+ return createHmac('sha256',secret).update(value).digest('hex')
+}
+export async function requireUser(){
+ const token=(await cookies()).get('life')?.value
+ if(!token)redirect('/login')
+ const [u]=await query<{id:string,name:string,timezone:string,theme:unknown}>(sql`select u.id,u.display_name as name,u.timezone,t.theme from users u join sessions s on s.user_id=u.id join user_settings t on t.user_id=u.id where s.id=${digest(token)} and s.expires_at>${new Date().toISOString()}`)
+ if(!u)redirect('/login')
+ return {...u,theme:migrateTheme(u.theme)}
+}

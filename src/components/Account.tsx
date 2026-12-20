@@ -1,0 +1,2 @@
+import {logout,changePassword} from '@/app/auth'
+export function Account(){return <details className="glass"><summary>Account</summary><form action={changePassword}><input type="password" placeholder="Current password" name="current" required/><input type="password" placeholder="New password · 12+ characters" name="new" minLength={12} maxLength={256} required/><button>Change password</button></form><form action={logout}><button>Sign out</button></form></details>}

@@ -11,7 +11,7 @@ export async function sqlite(){
  if(!local) throw Error('Local mode disabled')
  if(!db){
  const {DatabaseSync}=await import('node:sqlite')
- db??=new DatabaseSync('.local/lifeos.sqlite')
+ db??=new DatabaseSync(process.env.TEST_DB||'.local/lifeos.sqlite')
  db.exec('PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON')
  }
  return db
@@ -36,4 +36,5 @@ export async function query<T=Record<string,unknown>>(statement:SQL):Promise<T[]
  const params=q.params.map(p=>typeof p==='boolean'?Number(p):p)
  return (await sqlite()).prepare(q.sql.replace(/\$\d+/g,'?')).all(...params as import("node:sqlite").SQLInputValue[]) as T[]
 }
+
 
