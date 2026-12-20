@@ -1,0 +1,31 @@
+import {readFileSync,existsSync,mkdirSync} from 'node:fs'
+import {migrate} from 'drizzle-orm/neon-http/migrator'
+import {hash} from '@node-rs/argon2'
+import {local,postgres,query,sqlite,sql} from '../src/lib/db'
+import {presets} from '../src/lib/theme'
+import {z} from 'zod'
+async function run(){
+if(process.argv[2]==='migrate'){
+ if(!local)return migrate(postgres(),{migrationsFolder:'drizzle'})
+ mkdirSync('.local',{recursive:true})
+ const db=await sqlite()
+ for(const line of readFileSync('drizzle/0000_ancient_stardust.sql','utf8').split('--> statement-breakpoint')){
+ if(!line.includes('ALTER TABLE'))db.exec(line.replace(/CREATE (TABLE|UNIQUE INDEX|INDEX)/,'CREATE $1 IF NOT EXISTS').replaceAll(' USING btree','').replaceAll('now()','CURRENT_TIMESTAMP'))
+ }
+ return
+}
+const {OWNER_USERNAME:user,OWNER_PASSWORD:password,APP_TIMEZONE:tz='Asia/Kolkata'}=process.env
+if(!user||!password||password.length<12)throw Error('Missing owner settings')
+const seed=z.object({name:z.string(),goals:z.array(z.tuple([z.string(),z.string(),z.string(),z.array(z.string())])),habits:z.array(z.tuple([z.string(),z.string(),z.string()]))}).parse(JSON.parse(readFileSync(existsSync('seed.local.json')?'seed.local.json':'seed.example.json','utf8')))
+await query(sql`insert into users(id,username,password_hash,display_name,timezone) values(${crypto.randomUUID()},${user},${await hash(password)},${seed.name},${tz}) on conflict do nothing`)
+const [{id}]=await query<{id:string}>(sql`select id from users where username=${user}`)
+await query(sql`insert into user_settings(id,user_id,theme,preferences) values(${id},${id},${JSON.stringify(presets[0])},'{}') on conflict do nothing`)
+for(const [i,[title,category,date,steps]] of seed.goals.entries()){
+const key=id+'g'+i
+await query(sql`insert into goals(id,user_id,title,category,target_date,sort_order) values(${key},${id},${title},${category},${date},${i}) on conflict do nothing`)
+for(const [j,step] of steps.entries())await query(sql`insert into milestones(id,user_id,goal_id,title,sort_order,done,is_prerequisite_done) values(${key+'m'+j},${id},${key},${step.replace(/^✓/,'')},${j},${step.startsWith('✓')},${step.startsWith('✓')}) on conflict do nothing`)
+}
+for(const [i,[title,min,cue]] of seed.habits.entries())await query(sql`insert into habits(id,user_id,title,minimum_version_text,cue_text) values(${id+'h'+i},${id},${title},${min},${cue}) on conflict do nothing`)
+if(process.env.SEED_DEMO!=='false')for(const [i,title] of ['Plan the week','Clear the inbox','Take a walk'].entries())await query(sql`insert into tasks(id,user_id,title,estimate_min) values(${id+'t'+i},${id},${title},${5+i*5}) on conflict do nothing`)
+}
+run().then(()=>console.log('Setup complete')).catch(e=>{console.error('Setup failed',e.name,e.code||e.cause?.code||'Check configuration');process.exitCode=1})
