@@ -1,0 +1,47 @@
+# LifeOS
+
+A private daily planner for one owner. Next.js App Router, Drizzle, Neon Postgres and Tailwind v4.
+
+## Setup
+
+Use Node 22.19+ and npm. Copy .env.example to .env.local only on a new checkout. Set DATABASE_URL to a Neon postgresql:// URI with TLS, AUTH_SECRET to at least 32 random bytes, OWNER_USERNAME and OWNER_PASSWORD to a unique username and a strong password of 12–256 characters. Use an IANA APP_TIMEZONE. Keep credentials and seed.local.json private. Rotate any shared database password and update local and hosted configuration.
+
+```sh
+npm ci
+npm run migrate
+npm run seed
+npm run dev
+```
+
+Visit http://localhost:3000. Use localhost for secure cookies in development. The owner credentials are read at seed time. Change the password under Settings → Account, which revokes all sessions. Reseeding preserves existing credentials and records. Keep the username stable. Copy seed.example.json to seed.local.json for private starter data. Goal, milestone and habit positions serve as seed keys. Prefix completed prerequisites with ✓. Set SEED_DEMO=false to omit sample tasks.
+
+## Verification
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npx playwright install chromium
+npm run e2e
+npm start
+```
+
+The browser test launches a production server on localhost port 3147 with an isolated SQLite file in .local. SQLite supports the test subset of the initial schema. Use Neon for production. Stop dev before building.
+
+## Deployment
+
+Import the repository into Vercel as Next.js. Set DATABASE_URL and AUTH_SECRET in the deployment environment. Provision the schema and account once from a trusted machine using the setup commands. Keep seed credentials off Vercel. Use separate databases and secrets for previews. Leave LIFEOS_LOCAL and NEON_DOH unset on Vercel. Deploy over HTTPS. No deployment is performed by the setup scripts.
+
+## Decisions
+
+- Use the Neon HTTPS driver with Drizzle. The local resolver refused Neon lookups during setup. NEON_DOH=true opts into Google DNS over HTTPS for Neon hostnames, retaining normal TLS hostname validation. Only the public hostname is sent to DNS.
+- The app uses a single dashboard and server actions. Owner records come from a signed-in session. Session IDs are random, stored as HMAC digests, and expire after 14 days. The sign-in counter uses the proxy's real IP header and username. Configure a trusted proxy that overwrites that header.
+- Dates on task forms are calendar days. Check-ins use the owner's timezone. Starter dates are editable planning estimates. A freeze bridges a streak without adding a completion. Two freezes per habit per calendar month are available.
+- The day ring weights priorities at 50%, habits at 30% and up to 50 focus minutes at 20%. The timer stores its end time in this browser until the owner records a flower. Reload to resume. The calendar rolls over at local midnight.
+- Git checkpoints cover code only. Reverting code leaves the database intact. Back up data separately before operational changes.
+
+## Shortcuts
+
+Q opens Capture. Press G then T, J, A, H or S for Today, Journey, Tasks, Habits or Settings. Use ? or Ctrl/Cmd+K for the navigation sheet. Space activates a focused button. Capture understands today, tomorrow, ISO dates, 15m and !1 through !3.
+

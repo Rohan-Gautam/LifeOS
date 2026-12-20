@@ -1,0 +1,119 @@
+'use client'
+import {useEffect,useRef,useState,useTransition} from 'react'
+import {Orbit,Sun,Route,ListChecks,Sprout,Settings,Plus,Check,Star,ChevronUp,Pencil,Sparkles,ArrowRight,Flame} from 'lucide-react'
+import {mutate,type Action} from '@/app/actions'
+import {type Data,type Task,parseTask,streak,suggest} from '@/lib/core'
+import {dayKey,shift} from '@/lib/time'
+import type {ThemeConfig} from '@/lib/theme'
+import {Account} from './Account'
+import {Scene} from './Scene'
+import {DndContext,closestCenter} from '@dnd-kit/core'
+import {Sortable} from './Sortable'
+import {Focus} from './Focus'
+const nav=['Today','Journey','Tasks','Habits','Settings'],icons=[Sun,Route,ListChecks,Sprout,Settings]
+type Props={data:Data,user:{id:string,name:string,timezone:string,theme:ThemeConfig},today:string,hour:number}
+type Editor='Task'|'Goal'|'Habit'|'Milestone'|'Close the day'|'Shortcuts'
+function Ring({value}:{value:number}){return <div className="ring" style={{background:'conic-gradient(var(--accent) '+value+'%,var(--tint) 0)'}}><div><strong>{value}%</strong>Day progress</div></div>}
+export default function Dashboard({data,user,today,hour}:Props){
+const [page,go]=useState(0),[filter,view]=useState('Inbox'),[editor,open]=useState<Editor>('Task'),[edit,select]=useState(''),[goal,link]=useState(''),[rough,reduce]=useState(false),[phase,preview]=useState(hour<11?0:hour<16?1:hour<20?2:3),[snoozed,snooze]=useState(false)
+const [toast,notify]=useState<{msg:string,undo?:Action}>(),[pending,start]=useTransition(),dialog=useRef<HTMLDialogElement>(null)
+const {tasks,habits,logs,goals,steps,days,sessions}=data
+const top=tasks.filter(t=>t.top===today),active=tasks.filter(t=>t.status!=='done'),wins=top.filter(t=>t.status==='done').length
+const todayLogs=logs.filter(l=>l.day_key===today),total=sessions.filter(s=>s.day_key===today).reduce((sum,s)=>sum+s.minutes,0)
+const day=days.find(d=>d.day_key===today),next=suggest(data,today)
+const score=Math.round(50*wins/Math.max(1,top.length)+30*todayLogs.filter(l=>l.level!=='freeze').length/Math.max(1,habits.length)+20*Math.min(1,total/50))
+const current=tasks.find(t=>t.id===edit),habit=habits.find(h=>h.id===edit),target=goals.find(g=>g.id===edit)
+function show(kind:Editor,id='',goal=''){open(kind);select(id);link(goal);dialog.current?.showModal()}
+useEffect(()=>{if(!toast)return;const timeout=setTimeout(()=>notify(undefined),5000);return()=>clearTimeout(timeout)},[toast])
+useEffect(()=>{
+let prefix=false
+function keys(e:KeyboardEvent){
+if(dialog.current?.open||/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName))return
+const k=e.key.toLowerCase()
+if((e.ctrlKey||e.metaKey)&&k==='k'||k==='?'){e.preventDefault();show('Shortcuts')}
+else if(k==='q')show('Task')
+else if(prefix&&'tjahs'.includes(k))go('tjahs'.indexOf(k))
+prefix=k==='g'
+}
+const timer=setInterval(()=>{if(dayKey(new Date(),user.timezone)!==today)location.reload()},60000)
+window.addEventListener('keydown',keys);return()=>{clearInterval(timer);window.removeEventListener('keydown',keys)}
+},[user.timezone,today])
+async function save(a:Action,undo?:Action){
+try{const error=await mutate(a);if(error){notify({msg:error});return false}
+notify({msg:a.kind==='day'&&a.close?'Day closed. Rest well.':'Saved',undo});return true
+}catch{notify({msg:'Could not save. Check connection and retry.'});return false}
+}
+function send(a:Action,undo?:Action){start(async()=>{await save(a,undo)})}
+function taskRow(t:Task){
+const done=t.status==='done',pinned=t.top===today,idx=tasks.indexOf(t),label=goals.find(g=>g.id===t.goal_id)
+return <Sortable key={t.id} id={t.id} done={done}>
+<button className={'check '+(done?'primary':'')} aria-label={(done?'Reopen ':'Complete ')+t.title} onClick={()=>send({kind:'complete',id:t.id,done:!done},{kind:'complete',id:t.id,done})}>{done&&<Check size={18}/>}</button>
+<div className="grow"><b>{t.title}</b><p>{label&&<span style={{color:'var(--'+label.category+')'}}>● </span>}{[label?.title,t.due,t.estimate_min&&t.estimate_min+'m',t.cue_text].filter(Boolean).join(' · ')}</p></div>
+<button aria-label={(pinned?'Unpin ':'Pin ')+t.title} onClick={()=>send({kind:'pin',id:t.id,day:pinned?null:today})}><Star size={17} fill={pinned?'var(--warning)':'none'}/></button>
+<button aria-label={'Edit '+t.title} onClick={()=>show('Task',t.id)}><Pencil size={16}/></button>
+{page===2&&idx>0&&<button aria-label={'Move up '+t.title} onClick={()=>{const ids=tasks.map(x=>x.id);ids.splice(idx,1);ids.splice(idx-1,0,t.id);send({kind:'order',ids})}}><ChevronUp size={16}/></button>}
+</Sortable>}
+function habitGrid(detail=false){return <div className="tiles">{habits.map(h=>{
+const history=logs.filter(l=>l.habit_id===h.id),level=todayLogs.find(l=>l.habit_id===h.id)?.level,stats=streak(history,today)
+function log(value:string){send({kind:'log',id:h.id,level:(level===value?'clear':value) as 'full'},{kind:'log',id:h.id,level:(level||'clear') as 'full'})}
+const cells=Array.from({length:detail?84:7},(_,i)=>shift(today,i-(detail?83:6)))
+return <article className="tile" key={h.id}><button className={level?'primary':''} aria-label={'Log '+h.title} onClick={()=>log(rough?'minimum':'full')}>{level?<Check size={17}/>:<Sprout size={17}/>} {h.title}</button>
+<div className="dots">{cells.map(d=><i key={d} title={d} data-level={history.find(l=>l.day_key===d)?.level}/>)}</div>
+<small><Flame size={15}/> {stats.current} · {level||h.minimum_version_text}</small>
+{detail&&<><p>{h.cue_text}</p><p>Best {stats.best} · {Math.round(history.filter(l=>cells.includes(l.day_key)&&l.level!=='freeze').length/84*100)}% in 12 weeks</p></>}
+<div className="row"><button onClick={()=>log('minimum')}>Minimum</button><button onClick={()=>log('freeze')}>Freeze · {2-history.filter(l=>l.level==='freeze'&&l.day_key.startsWith(today.slice(0,7))).length}</button>{detail&&<button aria-label={'Edit '+h.title} onClick={()=>show('Habit',h.id)}><Pencil size={16}/></button>}</div></article>})}<button onClick={()=>show('Habit')}>+ Add habit</button></div>}
+async function submit(f:FormData){
+const get=(k:string)=>String(f.get(k)||'').trim(),title=get('title'),id=edit||undefined,date=get('date')||null
+let a:Action
+if(editor==='Task'){
+const parsed=parseTask(title,today)
+a={kind:'task',id,...parsed,due:date||parsed.due,priority:Number(get('priority'))||parsed.priority,estimate_min:Number(get('minutes'))||parsed.estimate_min,cue_text:get('cue'),goal_id:get('goal')||null}
+}else if(editor==='Goal')a={kind:'goal',id,title,date,why:get('why'),category:get('category') as 'career'}
+else if(editor==='Milestone')a={kind:'step',goal,title,date}
+else if(editor==='Habit')a={kind:'habit',id,title,min:get('min'),cue:get('cue')}
+else a={kind:'day',mood:Number(get('mood')),energy:Number(get('energy')),note:get('note'),close:get('close')==='yes'}
+if(await save(a))dialog.current?.close()
+}
+const year=today.slice(0,4),first=year+'-01-01'
+return <DndContext id="planner" collisionDetection={closestCenter} onDragEnd={({active,over})=>{
+if(!over||active.id===over.id)return
+const ids=tasks.map(t=>t.id),from=ids.indexOf(String(active.id)),to=ids.indexOf(String(over.id))
+ids.splice(to,0,...ids.splice(from,1))
+send({kind:'order',ids})
+}}>
+<header><h2><Orbit color="var(--accent)" size={30}/> LifeOS</h2><nav>{nav.map((label,i)=>{const Icon=icons[i];return <button key={label} aria-current={page===i?'page':undefined} onClick={()=>go(i)}><Icon size={18}/> {label}</button>})}</nav><button className="primary" onClick={()=>show('Task')}><Plus size={18}/> Capture</button></header>
+{page===0&&<>
+<section className="glass hero"><Scene scene={user.theme.background.scene} phase={phase}/><div className="intro"><small>{new Date(today).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})} · {total} min focused</small>
+<h1>Good {hour<12?'morning':hour<17?'afternoon':'evening'},<br/>{user.name}.</h1><p>{rough?'One small step is enough.':wins+' of '+top.length+' priorities complete'}</p>
+<div className="row"><button className="primary" onClick={()=>show('Close the day')}>{day?.closed_at?'Day closed':'Close the day'}</button><button onClick={()=>reduce(!rough)}>{rough?'Show all':'Rough day?'}</button></div></div><Ring value={score}/><button className="phase" onClick={()=>preview((phase+1)%4)}>{['Morning','Noon','Evening','Night'][phase]} ↻</button></section>
+<div className="columns"><section className="glass"><h2>{rough?'One priority':'Top 3 priorities'}</h2>{top.slice(0,rough?1:3).map(taskRow)}{top.length<(rough?1:3)&&<button className="ghost" onClick={()=>{go(2);view('Inbox')}}>+ Choose a priority</button>}</section>
+{!rough&&!snoozed&&<section className="glass suggestion"><small><Sparkles size={18}/> NEXT BEST ACTION</small><h2>{next.title}</h2><p>{next.reason}</p><div className="row"><button className="primary" onClick={()=>next.task?send({kind:'complete',id:next.task,done:true},{kind:'complete',id:next.task,done:false}):go(next.goal?1:3)}>{next.task?'Mark done':'Explore'} <ArrowRight size={16}/></button><button onClick={()=>snooze(true)}>Snooze</button></div></section>}</div>
+<section className="glass"><h2>Daily rhythm</h2>{habitGrid()}</section>
+{!rough&&<div className="columns"><section className="glass"><h2>On the horizon</h2>{goals.filter(g=>g.target_date&&g.target_date>=today).slice(0,3).map(g=><p className="between" key={g.id}>{g.title}<b>{(Date.parse(g.target_date!)-Date.parse(today))/86400000} days</b></p>)}<button onClick={()=>go(1)}>View journey →</button></section><Focus save={save} owner={user.id} task={next.task||null} total={total}/></div>}</>}
+{page===1&&<><div className="between"><h1>Journey</h1><button onClick={()=>show('Goal')}>+ Goal</button></div>
+{!goals.length&&<p>Add your first destination.</p>}{goals.map(g=>{
+const list=steps.filter(s=>s.goal_id===g.id),done=list.filter(s=>s.done).length
+return <section key={g.id} className="glass"><div className="between"><h2>{g.title}</h2><button onClick={()=>show('Goal',g.id)}>Edit goal</button></div><p>{g.why} · {g.target_date} · {done}/{list.length} milestones</p>
+<div className="road" style={{color:'var(--'+g.category+')'}}><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M0 50Q125 -30 250 50T500 50T750 50T1000 50" stroke="currentColor" fill="none" strokeWidth="5" strokeDasharray="9 7"/></svg>
+{list.map(s=><button key={s.id} aria-pressed={!!s.done} className={s.done?'primary':''} onClick={()=>send({kind:'mark',id:s.id,done:!s.done},{kind:'mark',id:s.id,done:!!s.done})}>{s.done?'✓ ':''}{s.title} {s.target_date}</button>)}</div>
+{tasks.filter(t=>t.goal_id===g.id).map(taskRow)}<div className="row"><button onClick={()=>show('Milestone','',g.id)}>+ Milestone</button><button onClick={()=>show('Task','',g.id)}>+ Linked task</button></div></section>})}</>}
+{page===2&&<section className="glass"><div className="between"><h1>Tasks</h1><button className="primary" onClick={()=>show('Task')}>+ Task</button></div>
+<div className="row">{['Inbox','Today','Upcoming','By goal','Done'].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>view(f)}>{f}</button>)}</div>
+{filter==='By goal'?goals.map(g=><details key={g.id}><summary>{g.title}</summary>{active.filter(t=>t.goal_id===g.id).map(taskRow)}<button onClick={()=>show('Task','',g.id)}>+ Task</button></details>):(()=>{const list=filter==='Done'?tasks.filter(t=>t.status==='done'):active.filter(t=>filter==='Inbox'||(filter==='Today'?t.top===today||t.due&&t.due<=today:t.due&&t.due>today));return list.length?list.map(taskRow):<p>Nothing here yet. Capture a next step.</p>})()}</section>}
+{page===3&&<><section className="glass"><h1>Habits</h1>{habitGrid(true)}</section><section className="glass"><h2>{year} in pixels</h2><p>Mood · lighter pixels reflect brighter days.</p><div className="pixels">{Array.from({length:(Date.parse(year+'-12-31')-Date.parse(first))/86400000+1},(_,i)=>{const d=shift(first,i),m=days.find(x=>x.day_key===d)?.mood;return <i key={d} title={d+' · '+(m||'No entry')} style={{background:'var(--accent)',opacity:m?m/5:.1}}/>})}</div></section></>}
+{page===4&&<><h1>Settings</h1><Account/></>}
+<dialog ref={dialog} className="glass"><div className="between"><h2>{edit?'Edit ':''}{editor}</h2><button aria-label="Dismiss" onClick={()=>dialog.current?.close()}>×</button></div>
+{editor==='Shortcuts'?<><p>Q capture · G then T/J/A/H/S · ? shortcuts</p>{nav.map((n,i)=><button key={n} onClick={()=>{go(i);dialog.current?.close()}}>{n}</button>)}</>:<form key={editor+edit+goal} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget,(e.nativeEvent as SubmitEvent).submitter);start(()=>submit(f))}}>
+{editor!=='Close the day'&&<label>Title<input name="title" required maxLength={240} defaultValue={current?.title||target?.title||habit?.title} placeholder={editor==='Task'?'Read tomorrow 15m !1':'Name your next step'}/></label>}
+{editor==='Task'&&<><label>Goal<select name="goal" defaultValue={current?.goal_id||goal}><option value="">None</option>{goals.map(g=><option key={g.id} value={g.id}>{g.title}</option>)}</select></label><div className="row"><label>Priority<select name="priority" defaultValue={current?.priority||''}><option value="">Auto</option><option>1</option><option>2</option><option>3</option></select></label><label>Minutes<input name="minutes" type="number" min={1} max={1440} defaultValue={current?.estimate_min||''}/></label></div></>}
+{editor==='Goal'&&<><label>Why<input name="why" defaultValue={target?.why||''}/></label><label>Area<select name="category" defaultValue={target?.category}>{['career','education','exam','business','money','health','relocation'].map(c=><option key={c}>{c}</option>)}</select></label></>}
+{editor==='Habit'&&<label>Minimum version<input name="min" defaultValue={habit?.minimum_version_text}/></label>}
+{['Habit','Task'].includes(editor)&&<label>When… then…<input name="cue" defaultValue={habit?.cue_text||current?.cue_text||''}/></label>}
+{['Task','Goal','Milestone'].includes(editor)&&<label>Target date<input type="date" name="date" defaultValue={current?.due||target?.target_date||''}/></label>}
+{editor==='Close the day'&&<><p>{wins} priorities · {todayLogs.length} check-ins · {total} minutes focused</p>{['mood','energy'].map(k=><label key={k}>{k}<select name={k} defaultValue={(k==='mood'?day?.mood:day?.energy)||3}>{[1,2,3,4,5].map(n=><option key={n}>{n}</option>)}</select></label>)}<label>One thing to remember<textarea name="note" defaultValue={day?.note||''}/></label><button name="close" value="yes" className="primary">Finish today</button></>}
+<button disabled={pending}>Save</button></form>}</dialog>
+{toast&&<div className="toast glass" role="status">{toast.msg} {toast.undo&&<button onClick={()=>send(toast.undo!)}>Undo</button>}</div>}
+</DndContext>}
+
+
+

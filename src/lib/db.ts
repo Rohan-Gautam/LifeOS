@@ -34,7 +34,8 @@ export async function query<T=Record<string,unknown>>(statement:SQL):Promise<T[]
  if(!local)return (await postgres().execute(statement)).rows as T[]
  const q=new PgDialect().sqlToQuery(statement)
  const params=q.params.map(p=>typeof p==='boolean'?Number(p):p)
- return (await sqlite()).prepare(q.sql.replace(/\$\d+/g,'?')).all(...params as import("node:sqlite").SQLInputValue[]) as T[]
+ return (await sqlite()).prepare(q.sql.replace(/\$\d+/g,'?')).all(...params as import("node:sqlite").SQLInputValue[]).map(row=>({...row})) as T[]
 }
+
 
 
