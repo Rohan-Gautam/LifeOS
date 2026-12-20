@@ -46,3 +46,14 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+.env*
+!.env.example
+seed.local.json
+.idea/
+docs/
+.checkpoints/
+*.bundle
+test-results/
+playwright-report/
+.local/
