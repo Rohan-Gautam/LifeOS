@@ -9,3 +9,4 @@ import {themeCSS,presets} from '@/lib/theme'
 export const metadata={title:'LifeOS · Your day',robots:{index:false,follow:false}}
 export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><body className="user-theme"><style>{themeCSS(presets[0])}</style>{children}</body></html>}
 
+import './finish.css'

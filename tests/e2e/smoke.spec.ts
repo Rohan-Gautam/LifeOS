@@ -10,6 +10,7 @@ test('owner session',async({page})=>{
  await page.setViewportSize({width,height:900})
  await expect(page.getByText('Daily rhythm')).toBeVisible()
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+ if(width===360)await page.screenshot({path:'.local/mobile.png'})
  if(width===1280)await page.screenshot({path:'.local/today.png'})
  }
  await click('Capture')
@@ -44,6 +45,7 @@ test('owner session',async({page})=>{
  await page.getByText('Sign out').click()
  await expect(page).toHaveURL(/login/)
 })
+
 
 
 

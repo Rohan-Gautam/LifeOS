@@ -11,11 +11,11 @@ import {Account} from './Account'
 import {Scene} from './Scene'
 import {DndContext,closestCenter} from '@dnd-kit/core'
 import {Sortable} from './Sortable'
+import {Overview,Dial,Clock} from './Overview'
 import {Focus} from './Focus'
 const nav=['Today','Journey','Tasks','Habits','Settings'],icons=[Sun,Route,ListChecks,Sprout,Settings]
 type Props={settings:boolean,library:Library,data:Data,user:{id:string,name:string,timezone:string,theme:ThemeConfig},today:string,hour:number}
 type Editor='Task'|'Goal'|'Habit'|'Milestone'|'Close the day'|'Shortcuts'
-function Ring({value}:{value:number}){return <div className="ring" style={{background:'conic-gradient(var(--accent) '+value+'%,var(--tint) 0)'}}><div><strong>{value}%</strong>Day progress</div></div>}
 export default function Dashboard({settings,library,data,user,today,hour}:Props){
 const [page,navigate]=useState(settings?4:0),[filter,view]=useState('Inbox'),[editor,open]=useState<Editor>('Task'),[edit,select]=useState(''),[goal,link]=useState(''),[rough,reduce]=useState(false),[phase,preview]=useState(hour<11?0:hour<16?1:hour<20?2:3),[snoozed,snooze]=useState(false)
 const [toast,notify]=useState<{msg:string,undo?:Action}>(),[pending,start]=useTransition(),dialog=useRef<HTMLDialogElement>(null)
@@ -105,14 +105,16 @@ ids.splice(to,0,...ids.splice(from,1))
 send({kind:'order',ids})
 }}>
 {user.theme.background.mode==='scene'&&<div className="sky"><Scene scene={user.theme.background.scene} phase={phase}/></div>}
-<header><h2><Orbit color="var(--accent)" size={30}/> LifeOS</h2><nav>{nav.map((label,i)=>{const Icon=icons[i];return <button key={label} aria-current={page===i?'page':undefined} onClick={()=>go(i)}><Icon size={18}/> {label}</button>})}</nav><button className="primary" onClick={()=>show('Task')}><Plus size={18}/> Capture</button></header>
+<header><h2><Orbit color="var(--accent)" size={30}/> LifeOS</h2><nav>{nav.map((label,i)=>{const Icon=icons[i];return <button key={label} aria-current={page===i?'page':undefined} onClick={()=>go(i)}><Icon size={18}/> {label}</button>})}</nav><Clock zone={user.timezone}/><button className="primary" onClick={()=>show('Task')}><Plus size={18}/> Capture</button></header>
 {page===0&&<>
 <section className="glass hero"><Scene scene={user.theme.background.scene} phase={user.theme.background.scene.followTimeOfDay?phase:2}/><div className="intro"><small>{new Date(today).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})} · {total} min focused</small>
-<h1>Good {hour<12?'morning':hour<17?'afternoon':'evening'},<br/>{user.name}.</h1><p>{rough?'One small step is enough.':wins+' of '+top.length+' priorities complete'}</p>
-<div className="row"><button className="primary" onClick={()=>show('Close the day')}>{day?.closed_at?'Day closed':'Close the day'}</button><button onClick={()=>reduce(!rough)}>{rough?'Show all':'Rough day?'}</button></div></div><Ring value={score}/><button className="phase" onClick={()=>preview((phase+1)%4)}>{['Morning','Noon','Evening','Night'][phase]} ↻</button></section>
-<div className="columns"><section className="glass"><h2>{rough?'One priority':'Top 3 priorities'}</h2>{top.slice(0,rough?1:3).map(taskRow)}{top.length<(rough?1:3)&&<button className="ghost" onClick={()=>{go(2);view('Inbox')}}>+ Choose a priority</button>}</section>
+<h1>Good {hour<12?'morning':hour<17?'afternoon':'evening'},<br/><em>{user.name}.</em></h1><p>{rough?'One small step is enough.':wins+' of '+top.length+' priorities complete'}</p>
+<div className="row"><button className="primary" onClick={()=>show('Close the day')}>{day?.closed_at?'Day closed':'Close the day'}</button><button onClick={()=>reduce(!rough)}>{rough?'Show all':'Rough day?'}</button></div></div><Dial value={score}/><button className="phase" onClick={()=>preview((phase+1)%4)}>{['Morning','Noon','Evening','Night'][phase]} ↻</button></section>
+{!rough&&<Overview data={data} total={total} today={today} go={go}/>}
+<div className="columns"><section className="glass priorities"><h2>{rough?'One priority':'Top 3 priorities'}</h2>{top.slice(0,rough?1:3).map(taskRow)}{top.length<(rough?1:3)&&<button className="ghost" onClick={()=>{go(2);view('Inbox')}}>+ Choose a priority</button>}
+{!rough&&!top.length&&active.slice(0,2).map(t=><button className="candidate" key={t.id} onClick={()=>send({kind:'pin',id:t.id,day:today})}><Star size={15}/> {t.title}<Plus size={15}/></button>)}</section>
 {!rough&&!snoozed&&<section className="glass suggestion"><small><Sparkles size={18}/> NEXT BEST ACTION</small><h2>{next.title}</h2><p>{next.reason}</p><div className="row"><button className="primary" onClick={()=>next.task?send({kind:'complete',id:next.task,done:true},{kind:'complete',id:next.task,done:false}):go(next.goal?1:3)}>{next.task?'Mark done':'Explore'} <ArrowRight size={16}/></button><button onClick={()=>snooze(true)}>Snooze</button></div></section>}</div>
-<section className="glass"><h2>Daily rhythm</h2>{habitGrid()}</section>
+<section className="glass rhythm"><h2>Daily rhythm</h2>{habitGrid()}</section>
 {!rough&&<div className="columns"><section className="glass"><h2>On the horizon</h2>{goals.filter(g=>g.target_date&&g.target_date>=today).slice(0,3).map(g=><p className="between" key={g.id}>{g.title}<b>{(Date.parse(g.target_date!)-Date.parse(today))/86400000} days</b></p>)}<button onClick={()=>go(1)}>View journey →</button></section><Focus save={save} owner={user.id} task={next.task||null} total={total}/></div>}</>}
 {page===1&&<><div className="between"><h1>Journey</h1><button onClick={()=>show('Goal')}>+ Goal</button></div>
 {!goals.length&&<p>Add your first destination.</p>}{goals.map(g=>{
@@ -138,6 +140,7 @@ return <section key={g.id} className="glass"><div className="between"><h2>{g.tit
 <button disabled={pending}>Save</button></form>}</dialog>
 {toast&&<div className="toast glass" role="status">{toast.msg} {toast.undo&&<button onClick={()=>send(toast.undo!)}>Undo</button>}</div>}
 </DndContext>}
+
 
 
 
