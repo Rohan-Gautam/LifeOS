@@ -1,6 +1,9 @@
 'use client'
 import {useCallback,useEffect,useRef,useState,useTransition} from 'react'
-import {Orbit,Sun,Route,ListChecks,Sprout,Settings,Plus,Check,Star,ChevronUp,Pencil,Sparkles,ArrowRight,Flame} from 'lucide-react'
+import dynamic from 'next/dynamic'
+import {tabs} from '@/lib/modules'
+const Workspace=dynamic(()=>import('./Modules'),{loading:()=> <section className="glass">Loading…</section>})
+import {Briefcase,BookOpen,Wallet,Coffee,CalendarDays,Orbit,Sun,Route,ListChecks,Sprout,Settings,Plus,Check,Star,ChevronUp,Pencil,Sparkles,ArrowRight,Flame} from 'lucide-react'
 import {mutate,type Action} from '@/app/actions'
 import {type Data,type Task,parseTask,streak,suggest} from '@/lib/core'
 import {dayKey,shift} from '@/lib/time'
@@ -13,7 +16,7 @@ import {DndContext,closestCenter} from '@dnd-kit/core'
 import {Sortable} from './Sortable'
 import {Overview,Dial,Clock} from './Overview'
 import {Focus} from './Focus'
-const nav=['Today','Journey','Tasks','Habits','Settings'],icons=[Sun,Route,ListChecks,Sprout,Settings]
+const nav=['Today','Journey','Tasks','Habits','Settings',...tabs],icons=[Sun,Route,ListChecks,Sprout,Settings,Briefcase,BookOpen,Wallet,Coffee,CalendarDays]
 type Props={settings:boolean,library:Library,data:Data,user:{id:string,name:string,timezone:string,theme:ThemeConfig},today:string,hour:number}
 type Editor='Task'|'Goal'|'Habit'|'Milestone'|'Close the day'|'Shortcuts'
 export default function Dashboard({settings,library,data,user,today,hour}:Props){
@@ -105,7 +108,7 @@ ids.splice(to,0,...ids.splice(from,1))
 send({kind:'order',ids})
 }}>
 {user.theme.background.mode==='scene'&&<div className="sky"><Scene scene={user.theme.background.scene} phase={phase}/></div>}
-<header><h2><Orbit color="var(--accent)" size={30}/> LifeOS</h2><nav>{nav.map((label,i)=>{const Icon=icons[i];return <button key={label} aria-current={page===i?'page':undefined} onClick={()=>go(i)}><Icon size={18}/> {label}</button>})}</nav><Clock zone={user.timezone}/><button className="primary" onClick={()=>show('Task')}><Plus size={18}/> Capture</button></header>
+<header><h2><Orbit color="var(--accent)" size={30}/> LifeOS</h2><nav>{[0,1,2,3,5,6,7,8,9,4].map(i=>{const label=nav[i],Icon=icons[i];return <button key={label} aria-current={page===i?'page':undefined} onClick={()=>go(i)}><Icon size={18}/> {label}</button>})}</nav><Clock zone={user.timezone}/><button className="primary" onClick={()=>show('Task')}><Plus size={18}/> Capture</button></header>
 {page===0&&<>
 <section className="glass hero"><Scene scene={user.theme.background.scene} phase={user.theme.background.scene.followTimeOfDay?phase:2}/><div className="intro"><small>{new Date(today).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})} · {total} min focused</small>
 <h1>Good {hour<12?'morning':hour<17?'afternoon':'evening'},<br/><em>{user.name}.</em></h1><p>{rough?'One small step is enough.':wins+' of '+top.length+' priorities complete'}</p>
@@ -127,6 +130,7 @@ return <section key={g.id} className="glass"><div className="between"><h2>{g.tit
 <div className="row">{['Inbox','Today','Upcoming','By goal','Done'].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>view(f)}>{f}</button>)}</div>
 {filter==='By goal'?goals.map(g=><details key={g.id}><summary>{g.title}</summary>{active.filter(t=>t.goal_id===g.id).map(taskRow)}<button onClick={()=>show('Task','',g.id)}>+ Task</button></details>):(()=>{const list=filter==='Done'?tasks.filter(t=>t.status==='done'):active.filter(t=>filter==='Inbox'||(filter==='Today'?t.top===today||t.due&&t.due<=today:t.due&&t.due>today));return list.length?list.map(taskRow):<p>Nothing here yet. Capture a next step.</p>})()}</section>}
 {page===3&&<><section className="glass"><h1>Habits</h1>{habitGrid(true)}</section><section className="glass"><h2>{year} in pixels</h2><p>Mood · lighter pixels reflect brighter days.</p><div className="pixels">{Array.from({length:(Date.parse(year+'-12-31')-Date.parse(first))/86400000+1},(_,i)=>{const d=shift(first,i),m=days.find(x=>x.day_key===d)?.mood;return <i key={d} title={d+' · '+(m||'No entry')} style={{background:'var(--accent)',opacity:m?m/5:.1}}/>})}</div></section></>}
+{page>=5&&<Workspace page={page-5} today={today} core={data}/>}
 {page===4&&<><h1>Settings</h1><ThemeStudio saved={user.theme} hour={hour} library={library} earned={steps.some(s=>s.done)}/><Account/></>}
 <dialog ref={dialog} className="glass"><div className="between"><h2>{edit?'Edit ':''}{editor}</h2><button aria-label="Dismiss" onClick={()=>dialog.current?.close()}>×</button></div>
 {editor==='Shortcuts'?<><p>Q capture · G then T/J/A/H/S · ? shortcuts</p>{nav.map((n,i)=><button key={n} onClick={()=>{go(i);dialog.current?.close()}}>{n}</button>)}</>:<form key={editor+edit+goal} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget,(e.nativeEvent as SubmitEvent).submitter);start(()=>submit(f))}}>
@@ -140,6 +144,7 @@ return <section key={g.id} className="glass"><div className="between"><h2>{g.tit
 <button disabled={pending}>Save</button></form>}</dialog>
 {toast&&<div className="toast glass" role="status">{toast.msg} {toast.undo&&<button onClick={()=>send(toast.undo!)}>Undo</button>}</div>}
 </DndContext>}
+
 
 
 

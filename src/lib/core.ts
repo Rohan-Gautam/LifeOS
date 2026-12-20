@@ -1,5 +1,5 @@
 import {shift} from './time'
-export type Task={id:string,title:string,status:string,goal_id:string|null,estimate_min:number|null,priority:number,cue_text:string|null,due:string|null,top:string|null,sort_order:number}
+export type Task={id:string,title:string,status:string,completed:string|null,goal_id:string|null,estimate_min:number|null,priority:number,cue_text:string|null,due:string|null,top:string|null,sort_order:number}
 export type Goal={id:string,title:string,category:string,target_date:string|null,why:string|null}
 export type Step={id:string,title:string,goal_id:string,done:boolean,target_date:string|null}
 export type Habit={id:string,title:string,minimum_version_text:string,cue_text:string}
@@ -31,3 +31,4 @@ export function suggest(data:Data,today:string){
  const task=tasks.find(t=>t.top===today)||tasks.find(t=>t.estimate_min&&t.estimate_min<10)||tasks[0]
  return task?{title:task.title,reason:task.top===today?'One of your priorities.':'A next step from your inbox.',task:task.id}:{title:'Take a breather',reason:'No open tasks right now.'}
 }
+
