@@ -1,2 +1,4 @@
-import Planner from '@/components/Planner'
-export default function Page(){return <Planner page={6}/>}
+import Planner from "@/components/Planner";
+export default function Page() {
+  return <Planner page={6} />;
+}

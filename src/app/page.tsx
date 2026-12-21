@@ -1,2 +1,4 @@
-import {redirect} from 'next/navigation'
-export default function Index(){redirect('/today')}
+import { redirect } from "next/navigation";
+export default function Index() {
+  redirect("/today");
+}

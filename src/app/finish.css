@@ -1,56 +1,681 @@
-body{font-size:calc(15px * var(--scale));background-color:var(--base)}
-body:before{background-image:var(--wall),radial-gradient(ellipse at 2% 50%,color-mix(in srgb,var(--success) 28%,transparent),transparent 45%),radial-gradient(ellipse at 82% 75%,color-mix(in srgb,var(--accent) 36%,transparent),transparent 40%)}
-main{max-width:1500px}
-header{padding:0 0 5px;justify-content:flex-start;gap:18px}
-header h2{margin-right:auto;letter-spacing:-.05em;font-size:1.52rem}
-header time{font-size:.9rem;font-weight:550;letter-spacing:.025em}
-header button.primary{border-radius:30px;min-height:38px;padding:8px 17px}
-button{font-size:.9rem;transition:transform var(--duration),box-shadow var(--duration),opacity var(--duration)}
-button.primary{box-shadow:inset 0 1px 1px rgb(255 255 255/.5),0 5px 23px color-mix(in srgb,var(--accent) 20%,transparent)}
-.glass{position:relative;background-image:linear-gradient(135deg,rgb(255 255 255 / calc(var(--highlight)*.6)),transparent 48%,rgb(255 255 255 / var(--noise)));box-shadow:0 14px 32px rgb(0 0 0 / var(--shadow)),inset 0 1px 0 rgb(255 255 255 / var(--highlight)),inset 1px 0 1px rgb(255 255 255 / .08),0 0 34px color-mix(in srgb,var(--halo) calc(100% * var(--glow)),transparent)}
-dialog.glass,.toast.glass{position:fixed}.glass.preview{position:sticky}
-.enter>.hero{padding:clamp(24px,3vw,44px) 4%;min-height:304px;box-shadow:0 12px 40px rgb(0 0 0/.2),inset 0 0 0 1px rgb(255 255 255/.18)}
-.landscape{background:url(/alpine.webp) center 56%/cover;filter:hue-rotate(var(--hue,0deg)) brightness(var(--light,1)) saturate(1.14);transition:filter .7s;overflow:hidden}
-.landscape.phase0{--light:1.18}.landscape.phase1{--light:1.38}.landscape.phase3{--light:.66}.landscape.forest{--hue:-62deg}.landscape.dawn{--hue:22deg}.landscape.ocean{--hue:-28deg}.landscape.city{--hue:55deg}.landscape.minimal{background:var(--bg)}
-.stars,.mist{position:absolute;inset:0;animation:glide var(--speed) ease-in-out alternate infinite;animation-play-state:var(--ambient)}
-.mist{background:radial-gradient(ellipse at 47% 64%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 40%);mix-blend-mode:screen}
-.stars{height:45%;background:radial-gradient(circle at 38% 20%,white .6px,transparent 1.4px) 0 0/97px 79px;animation-duration:8s}
-@keyframes glide{to{opacity:.32;transform:translate3d(4%,1%,0)}}
-.hero:after{background:linear-gradient(90deg,color-mix(in srgb,var(--tint) 96%,transparent),color-mix(in srgb,var(--tint) 65%,transparent) 23%,transparent 49%),linear-gradient(0deg,rgb(0 0 0/.24),transparent 22%)}
-.intro small{font-size:.78rem;text-transform:uppercase;font-weight:540;letter-spacing:.09em;color:var(--ink)}
-.intro small:before{content:'';display:inline-block;background:var(--success);box-shadow:0 0 12px var(--success);border-radius:50%;width:7px;height:7px;vertical-align:middle;margin-right:10px}
-.enter>.hero h1{font-family:'Fraunces Variable',Georgia,serif;font-weight:390;font-size:clamp(2.25rem,4.35vw,4.7rem);letter-spacing:-.055em;line-height:.99;margin:16px 0}
-.intro em{font-weight:340}.intro .row{margin:18px 0 0}.intro button,.phase{border-radius:50px;min-height:38px;padding:8px 16px;font-size:.82rem}
-.intro button:not(.primary),.phase,.dial{background:color-mix(in srgb,var(--tint) 40%,transparent);backdrop-filter:blur(13px) saturate(165%);box-shadow:inset 0 1px 2px rgb(255 255 255/.33),inset 0 -2px 8px rgb(255 255 255/.13),0 12px 40px rgb(0 0 0/.2);border:1px solid rgb(255 255 255/.26)}
-.phase{font-size:.74rem;min-height:30px;bottom:12px}
-.dial{width:clamp(184px,17vw,244px);aspect-ratio:1;border-radius:50%;position:relative;margin-right:2%;display:grid;place-items:center}
-.dial svg{position:absolute;width:100%;height:100%;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 50%,transparent))}
-.dial circle{transition:stroke-dasharray .65s ease}
-.dial div{width:61%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:50%;background:linear-gradient(140deg,rgb(255 255 255/.23),transparent),color-mix(in srgb,var(--tint) 85%,transparent);box-shadow:0 0 30px rgb(0 0 0/.18),inset 0 1px 1px rgb(255 255 255/.45)}
-.dial span{font-size:.63rem;letter-spacing:.2em}.dial strong{font-weight:530;font-size:clamp(2rem,3.2vw,3.65rem);letter-spacing:-.06em;line-height:1.18}.dial sup{font-size:.45em;top:-.72em}.dial small{font-size:.75rem}
-.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
-.metric{padding:17px 18px 18px;text-align:left;border-radius:calc(var(--radius)*.77);background-image:radial-gradient(ellipse at 95% 0%,color-mix(in srgb,var(--tone) 34%,transparent),transparent 78%),linear-gradient(140deg,rgb(255 255 255/.08),transparent);border-color:color-mix(in srgb,var(--tone) 29%,transparent);overflow:hidden}
-.metric:hover{box-shadow:inset 0 1px 2px rgb(255 255 255/.45),0 8px 26px color-mix(in srgb,var(--tone) 24%,transparent)}
-.metric span{display:flex;align-items:center;gap:8px;font-size:.83rem;font-weight:550;margin-bottom:6px}
-.metric span svg:first-child{color:var(--tone);filter:drop-shadow(0 0 6px var(--tone))}.metric span svg:last-child{margin-left:auto;opacity:.7}
-.metric strong{font-size:1.85rem;letter-spacing:-.055em;font-weight:500}.metric small{color:var(--muted);font-size:.8rem}
-.metric div{margin-top:8px;height:5px;border-radius:6px;background:color-mix(in srgb,var(--tone) 19%,transparent)}
-.metric i{display:block;height:100%;border-radius:inherit;background:var(--tone);box-shadow:0 0 12px var(--tone);transition:width .4s}
-.columns{grid-template-columns:1.42fr 1fr;gap:14px}.columns h2,.rhythm h2{font-size:1.23rem}.suggestion{background-image:radial-gradient(ellipse at 90% 15%,color-mix(in srgb,var(--second) 28%,transparent),transparent 65%),linear-gradient(120deg,rgb(255 255 255/.12),transparent)}.suggestion h2{font-size:1.6rem}.suggestion small{font-size:.69rem;font-weight:650}.suggestion small svg{color:var(--second);margin-right:5px}.suggestion .row{margin-bottom:0}
-.priorities .ghost{min-height:34px;margin:10px 0 3px;padding:6px;border-color:color-mix(in srgb,var(--ink) 28%,transparent)}.candidate{display:flex;align-items:center;gap:10px;width:100%;background:transparent;padding:8px 4px;min-height:39px;font-weight:510;text-align:left;overflow-wrap:anywhere}.candidate svg:first-child{color:var(--warning)}.candidate svg:last-child{margin-left:auto}
-@media(min-width:941px){
-main:not(.login){padding:22px 3vw 50px calc(100px + 2vw)}
-nav{position:fixed;top:22px;bottom:22px;left:16px;flex-direction:column;width:78px;gap:12px;z-index:10;padding:14px 6px;background:linear-gradient(160deg,rgb(255 255 255/.1),transparent),color-mix(in srgb,var(--tint) 65%,transparent);border-radius:26px;border:1px solid rgb(255 255 255/.18);backdrop-filter:blur(24px);box-shadow:0 12px 40px rgb(0 0 0/.17),inset 0 1px 1px rgb(255 255 255/.26);overflow-y:auto;scrollbar-width:none}
-nav button{width:100%;font-size:.7rem;border-radius:18px;padding:10px 2px;flex-shrink:0}nav button svg{display:block;margin:0 auto 4px;width:20px;height:20px}nav button[aria-current]{background:linear-gradient(150deg,rgb(255 255 255/.27),transparent),var(--accent);box-shadow:0 5px 20px color-mix(in srgb,var(--accent) 35%,transparent)}nav button:last-child{margin-top:auto}}
-@media(max-width:940px){.columns{grid-template-columns:1fr}.metrics{overflow-x:auto;grid-template-columns:repeat(5,minmax(155px,1fr));scrollbar-width:none}.metric{padding:14px}.metric span svg:last-child{display:none}.enter>.hero{min-height:264px}.dial{width:156px}.intro small{font-size:.7rem}}
-@media(max-width:600px){header{gap:8px}header h2{font-size:1.18rem}header time{font-size:.75rem}header button.primary{padding:7px 11px;font-size:.77rem}.enter>.hero{padding:22px 16px;min-height:276px}.intro small{font-size:.6rem;letter-spacing:.025em}.intro h1{max-width:64%}.enter>.hero h1{font-size:clamp(1.7rem,6.8vw,2.4rem);margin:21px 0}.dial{position:absolute;top:59px;right:10px;width:31%;margin:0}.dial small,.dial span{font-size:.5rem}.dial strong{font-size:1.26rem}.intro p{font-size:.78rem}.phase{position:absolute;bottom:9px;right:12px;font-size:.64rem}.hero:after{background:linear-gradient(90deg,var(--tint),transparent 97%)}.intro button{font-size:.76rem;padding:7px 11px}.metrics{gap:10px;grid-template-columns:repeat(5,143px)}.metric{backdrop-filter:none}.metric span{font-size:.76rem}.metric strong{font-size:1.45rem}.metric small{font-size:.69rem}}
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.metric,.glass,.intro button,.dial,nav{background:var(--tint);backdrop-filter:none}}
+body {
+  font-size: calc(15px * var(--scale));
+  background-color: var(--base);
+}
+body:before {
+  background-image:
+    var(--wall),
+    radial-gradient(
+      ellipse at 2% 50%,
+      color-mix(in srgb, var(--success) 28%, transparent),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 82% 75%,
+      color-mix(in srgb, var(--accent) 36%, transparent),
+      transparent 40%
+    );
+}
+main {
+  max-width: 1500px;
+}
+header {
+  padding: 0 0 5px;
+  justify-content: flex-start;
+  gap: 18px;
+}
+header h2 {
+  margin-right: auto;
+  letter-spacing: -0.05em;
+  font-size: 1.52rem;
+}
+header time {
+  font-size: 0.9rem;
+  font-weight: 550;
+  letter-spacing: 0.025em;
+}
+header button.primary {
+  border-radius: 30px;
+  min-height: 38px;
+  padding: 8px 17px;
+}
+button {
+  font-size: 0.9rem;
+  transition:
+    transform var(--duration),
+    box-shadow var(--duration),
+    opacity var(--duration);
+}
+button.primary {
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255/0.5),
+    0 5px 23px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.glass {
+  position: relative;
+  background-image: linear-gradient(
+    135deg,
+    rgb(255 255 255 / calc(var(--highlight) * 0.6)),
+    transparent 48%,
+    rgb(255 255 255 / var(--noise))
+  );
+  box-shadow:
+    0 14px 32px rgb(0 0 0 / var(--shadow)),
+    inset 0 1px 0 rgb(255 255 255 / var(--highlight)),
+    inset 1px 0 1px rgb(255 255 255 / 0.08),
+    0 0 34px
+      color-mix(in srgb, var(--halo) calc(100% * var(--glow)), transparent);
+}
+dialog.glass,
+.toast.glass {
+  position: fixed;
+}
+.glass.preview {
+  position: sticky;
+}
+.enter > .hero {
+  padding: clamp(24px, 3vw, 44px) 4%;
+  min-height: 304px;
+  box-shadow:
+    0 12px 40px rgb(0 0 0/0.2),
+    inset 0 0 0 1px rgb(255 255 255/0.18);
+}
+.landscape {
+  background: url(/alpine.webp) center 56% / cover;
+  filter: hue-rotate(var(--hue, 0deg)) brightness(var(--light, 1))
+    saturate(1.14);
+  transition: filter 0.7s;
+  overflow: hidden;
+}
+.landscape.phase0 {
+  --light: 1.18;
+}
+.landscape.phase1 {
+  --light: 1.38;
+}
+.landscape.phase3 {
+  --light: 0.66;
+}
+.landscape.forest {
+  --hue: -62deg;
+}
+.landscape.dawn {
+  --hue: 22deg;
+}
+.landscape.ocean {
+  --hue: -28deg;
+}
+.landscape.city {
+  --hue: 55deg;
+}
+.landscape.minimal {
+  background: var(--bg);
+}
+.stars,
+.mist {
+  position: absolute;
+  inset: 0;
+  animation: glide var(--speed) ease-in-out alternate infinite;
+  animation-play-state: var(--ambient);
+}
+.mist {
+  background: radial-gradient(
+    ellipse at 47% 64%,
+    color-mix(in srgb, var(--accent) 24%, transparent),
+    transparent 40%
+  );
+  mix-blend-mode: screen;
+}
+.stars {
+  height: 45%;
+  background: radial-gradient(circle at 38% 20%, white 0.6px, transparent 1.4px)
+    0 0/97px 79px;
+  animation-duration: 8s;
+}
+@keyframes glide {
+  to {
+    opacity: 0.32;
+    transform: translate3d(4%, 1%, 0);
+  }
+}
+.hero:after {
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--tint) 96%, transparent),
+      color-mix(in srgb, var(--tint) 65%, transparent) 23%,
+      transparent 49%
+    ),
+    linear-gradient(0deg, rgb(0 0 0/0.24), transparent 22%);
+}
+.intro small {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  font-weight: 540;
+  letter-spacing: 0.09em;
+  color: var(--ink);
+}
+.intro small:before {
+  content: "";
+  display: inline-block;
+  background: var(--success);
+  box-shadow: 0 0 12px var(--success);
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  vertical-align: middle;
+  margin-right: 10px;
+}
+.enter > .hero h1 {
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-weight: 390;
+  font-size: clamp(2.25rem, 4.35vw, 4.7rem);
+  letter-spacing: -0.055em;
+  line-height: 0.99;
+  margin: 16px 0;
+}
+.intro em {
+  font-weight: 340;
+}
+.intro .row {
+  margin: 18px 0 0;
+}
+.intro button,
+.phase {
+  border-radius: 50px;
+  min-height: 38px;
+  padding: 8px 16px;
+  font-size: 0.82rem;
+}
+.intro button:not(.primary),
+.phase,
+.dial {
+  background: color-mix(in srgb, var(--tint) 40%, transparent);
+  backdrop-filter: blur(13px) saturate(165%);
+  box-shadow:
+    inset 0 1px 2px rgb(255 255 255/0.33),
+    inset 0 -2px 8px rgb(255 255 255/0.13),
+    0 12px 40px rgb(0 0 0/0.2);
+  border: 1px solid rgb(255 255 255/0.26);
+}
+.phase {
+  font-size: 0.74rem;
+  min-height: 30px;
+  bottom: 12px;
+}
+.dial {
+  width: clamp(184px, 17vw, 244px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  position: relative;
+  margin-right: 2%;
+  display: grid;
+  place-items: center;
+}
+.dial svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(
+    0 0 5px color-mix(in srgb, var(--accent) 50%, transparent)
+  );
+}
+.dial circle {
+  transition: stroke-dasharray 0.65s ease;
+}
+.dial div {
+  width: 61%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  border-radius: 50%;
+  background:
+    linear-gradient(140deg, rgb(255 255 255/0.23), transparent),
+    color-mix(in srgb, var(--tint) 85%, transparent);
+  box-shadow:
+    0 0 30px rgb(0 0 0/0.18),
+    inset 0 1px 1px rgb(255 255 255/0.45);
+}
+.dial span {
+  font-size: 0.63rem;
+  letter-spacing: 0.2em;
+}
+.dial strong {
+  font-weight: 530;
+  font-size: clamp(2rem, 3.2vw, 3.65rem);
+  letter-spacing: -0.06em;
+  line-height: 1.18;
+}
+.dial sup {
+  font-size: 0.45em;
+  top: -0.72em;
+}
+.dial small {
+  font-size: 0.75rem;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 13px;
+}
+.metric {
+  padding: 17px 18px 18px;
+  text-align: left;
+  border-radius: calc(var(--radius) * 0.77);
+  background-image:
+    radial-gradient(
+      ellipse at 95% 0%,
+      color-mix(in srgb, var(--tone) 34%, transparent),
+      transparent 78%
+    ),
+    linear-gradient(140deg, rgb(255 255 255/0.08), transparent);
+  border-color: color-mix(in srgb, var(--tone) 29%, transparent);
+  overflow: hidden;
+}
+.metric:hover {
+  box-shadow:
+    inset 0 1px 2px rgb(255 255 255/0.45),
+    0 8px 26px color-mix(in srgb, var(--tone) 24%, transparent);
+}
+.metric span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.83rem;
+  font-weight: 550;
+  margin-bottom: 6px;
+}
+.metric span svg:first-child {
+  color: var(--tone);
+  filter: drop-shadow(0 0 6px var(--tone));
+}
+.metric span svg:last-child {
+  margin-left: auto;
+  opacity: 0.7;
+}
+.metric strong {
+  font-size: 1.85rem;
+  letter-spacing: -0.055em;
+  font-weight: 500;
+}
+.metric small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.metric div {
+  margin-top: 8px;
+  height: 5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tone) 19%, transparent);
+}
+.metric i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone);
+  box-shadow: 0 0 12px var(--tone);
+  transition: width 0.4s;
+}
+.columns {
+  grid-template-columns: 1.42fr 1fr;
+  gap: 14px;
+}
+.columns h2,
+.rhythm h2 {
+  font-size: 1.23rem;
+}
+.suggestion {
+  background-image:
+    radial-gradient(
+      ellipse at 90% 15%,
+      color-mix(in srgb, var(--second) 28%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(120deg, rgb(255 255 255/0.12), transparent);
+}
+.suggestion h2 {
+  font-size: 1.6rem;
+}
+.suggestion small {
+  font-size: 0.69rem;
+  font-weight: 650;
+}
+.suggestion small svg {
+  color: var(--second);
+  margin-right: 5px;
+}
+.suggestion .row {
+  margin-bottom: 0;
+}
+.priorities .ghost {
+  min-height: 34px;
+  margin: 10px 0 3px;
+  padding: 6px;
+  border-color: color-mix(in srgb, var(--ink) 28%, transparent);
+}
+.candidate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: transparent;
+  padding: 8px 4px;
+  min-height: 39px;
+  font-weight: 510;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.candidate svg:first-child {
+  color: var(--warning);
+}
+.candidate svg:last-child {
+  margin-left: auto;
+}
+@media (min-width: 941px) {
+  main:not(.login) {
+    padding: 22px 3vw 50px calc(100px + 2vw);
+  }
+  nav {
+    position: fixed;
+    top: 22px;
+    bottom: 22px;
+    left: 16px;
+    flex-direction: column;
+    width: 78px;
+    gap: 12px;
+    z-index: 10;
+    padding: 14px 6px;
+    background:
+      linear-gradient(160deg, rgb(255 255 255/0.1), transparent),
+      color-mix(in srgb, var(--tint) 65%, transparent);
+    border-radius: 26px;
+    border: 1px solid rgb(255 255 255/0.18);
+    backdrop-filter: blur(24px);
+    box-shadow:
+      0 12px 40px rgb(0 0 0/0.17),
+      inset 0 1px 1px rgb(255 255 255/0.26);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  nav button {
+    width: 100%;
+    font-size: 0.7rem;
+    border-radius: 18px;
+    padding: 10px 2px;
+    flex-shrink: 0;
+  }
+  nav button svg {
+    display: block;
+    margin: 0 auto 4px;
+    width: 20px;
+    height: 20px;
+  }
+  nav button[aria-current] {
+    background:
+      linear-gradient(150deg, rgb(255 255 255/0.27), transparent), var(--accent);
+    box-shadow: 0 5px 20px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  nav button:last-child {
+    margin-top: auto;
+  }
+}
+@media (max-width: 940px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+  .metrics {
+    overflow-x: auto;
+    grid-template-columns: repeat(5, minmax(155px, 1fr));
+    scrollbar-width: none;
+  }
+  .metric {
+    padding: 14px;
+  }
+  .metric span svg:last-child {
+    display: none;
+  }
+  .enter > .hero {
+    min-height: 264px;
+  }
+  .dial {
+    width: 156px;
+  }
+  .intro small {
+    font-size: 0.7rem;
+  }
+}
+@media (max-width: 600px) {
+  header {
+    gap: 8px;
+  }
+  header h2 {
+    font-size: 1.18rem;
+  }
+  header time {
+    font-size: 0.75rem;
+  }
+  header button.primary {
+    padding: 7px 11px;
+    font-size: 0.77rem;
+  }
+  .enter > .hero {
+    padding: 22px 16px;
+    min-height: 276px;
+  }
+  .intro small {
+    font-size: 0.6rem;
+    letter-spacing: 0.025em;
+  }
+  .intro h1 {
+    max-width: 64%;
+  }
+  .enter > .hero h1 {
+    font-size: clamp(1.7rem, 6.8vw, 2.4rem);
+    margin: 21px 0;
+  }
+  .dial {
+    position: absolute;
+    top: 59px;
+    right: 10px;
+    width: 31%;
+    margin: 0;
+  }
+  .dial small,
+  .dial span {
+    font-size: 0.5rem;
+  }
+  .dial strong {
+    font-size: 1.26rem;
+  }
+  .intro p {
+    font-size: 0.78rem;
+  }
+  .phase {
+    position: absolute;
+    bottom: 9px;
+    right: 12px;
+    font-size: 0.64rem;
+  }
+  .hero:after {
+    background: linear-gradient(90deg, var(--tint), transparent 97%);
+  }
+  .intro button {
+    font-size: 0.76rem;
+    padding: 7px 11px;
+  }
+  .metrics {
+    gap: 10px;
+    grid-template-columns: repeat(5, 143px);
+  }
+  .metric {
+    backdrop-filter: none;
+  }
+  .metric span {
+    font-size: 0.76rem;
+  }
+  .metric strong {
+    font-size: 1.45rem;
+  }
+  .metric small {
+    font-size: 0.69rem;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .metric,
+  .glass,
+  .intro button,
+  .dial,
+  nav {
+    background: var(--tint);
+    backdrop-filter: none;
+  }
+}
 
-.glass{background-size:auto}
-body:after{background:url(/grain.svg);opacity:var(--grain)}
-body{box-shadow:inset 0 0 25vw rgb(0 0 0 / var(--vignette))}
-.metric,.suggestion{background-size:100% 100%}
-.modules section{margin-block:15px}.modules progress{width:100%;height:10px;accent-color:var(--accent)}.modules .tile{overflow-wrap:anywhere}.board{display:grid;grid-template-columns:repeat(6,minmax(186px,1fr));gap:12px;overflow:auto;padding-bottom:18px}.lane{background:linear-gradient(140deg,rgb(255 255 255/.12),transparent),color-mix(in srgb,var(--tint) 78%,transparent);border-radius:var(--radius);padding:12px;min-height:240px}.lane h3{margin:6px 0 16px}.lane article{margin:10px 0}.lane b{display:block;margin:10px 0}.lane a{color:var(--accent)}.chart{height:100px;display:flex;align-items:end;gap:8px;margin-block:20px}.chart i{flex:1;border-radius:10px;background:linear-gradient(var(--accent),var(--third))}.pixels.study{grid-template-columns:repeat(12,1fr)}.donut{width:125px;height:125px;mask:radial-gradient(circle,transparent 45%,black 46%);border-radius:50%}.jar{height:115px;width:86px;margin:12px auto 20px;position:relative;border-radius:14px 14px 28px 28px;box-shadow:inset 0 2px 2px rgb(255 255 255/.8),inset 7px 0 12px rgb(255 255 255/.23),inset -5px 0 9px rgb(255 255 255/.22);border:1px solid rgb(255 255 255/.4);overflow:hidden}.jar div{position:absolute;bottom:0;width:100%;background:linear-gradient(130deg,var(--third),var(--accent));border-radius:50% 50% 0 0 / 7px 7px 0 0;box-shadow:inset 0 4px 4px rgb(255 255 255/.5);transition:height .7s}.jar:after{content:'';position:absolute;inset:3px;background:linear-gradient(100deg,transparent 5%,rgb(255 255 255/.26),transparent 28%);border-radius:12px}
-@media(min-width:941px){nav{gap:5px}nav button{padding:8px 0;font-size:.66rem}}@media(max-width:940px){nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}nav button{flex:1 0 67px;line-height:1.2}.modules .between h1{font-size:1.8rem}}
+.glass {
+  background-size: auto;
+}
+body:after {
+  background: url(/grain.svg);
+  opacity: var(--grain);
+}
+body {
+  box-shadow: inset 0 0 25vw rgb(0 0 0 / var(--vignette));
+}
+.metric,
+.suggestion {
+  background-size: 100% 100%;
+}
+.modules section {
+  margin-block: 15px;
+}
+.modules progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--accent);
+}
+.modules .tile {
+  overflow-wrap: anywhere;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(186px, 1fr));
+  gap: 12px;
+  overflow: auto;
+  padding-bottom: 18px;
+}
+.lane {
+  background:
+    linear-gradient(140deg, rgb(255 255 255/0.12), transparent),
+    color-mix(in srgb, var(--tint) 78%, transparent);
+  border-radius: var(--radius);
+  padding: 12px;
+  min-height: 240px;
+}
+.lane h3 {
+  margin: 6px 0 16px;
+}
+.lane article {
+  margin: 10px 0;
+}
+.lane b {
+  display: block;
+  margin: 10px 0;
+}
+.lane a {
+  color: var(--accent);
+}
+.chart {
+  height: 100px;
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  margin-block: 20px;
+}
+.chart i {
+  flex: 1;
+  border-radius: 10px;
+  background: linear-gradient(var(--accent), var(--third));
+}
+.pixels.study {
+  grid-template-columns: repeat(12, 1fr);
+}
+.donut {
+  width: 125px;
+  height: 125px;
+  mask: radial-gradient(circle, transparent 45%, black 46%);
+  border-radius: 50%;
+}
+.jar {
+  height: 115px;
+  width: 86px;
+  margin: 12px auto 20px;
+  position: relative;
+  border-radius: 14px 14px 28px 28px;
+  box-shadow:
+    inset 0 2px 2px rgb(255 255 255/0.8),
+    inset 7px 0 12px rgb(255 255 255/0.23),
+    inset -5px 0 9px rgb(255 255 255/0.22);
+  border: 1px solid rgb(255 255 255/0.4);
+  overflow: hidden;
+}
+.jar div {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  background: linear-gradient(130deg, var(--third), var(--accent));
+  border-radius: 50% 50% 0 0 / 7px 7px 0 0;
+  box-shadow: inset 0 4px 4px rgb(255 255 255/0.5);
+  transition: height 0.7s;
+}
+.jar:after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background: linear-gradient(
+    100deg,
+    transparent 5%,
+    rgb(255 255 255/0.26),
+    transparent 28%
+  );
+  border-radius: 12px;
+}
+@media (min-width: 941px) {
+  nav {
+    gap: 5px;
+  }
+  nav button {
+    padding: 8px 0;
+    font-size: 0.66rem;
+  }
+}
+@media (max-width: 940px) {
+  nav {
+    overflow-x: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+  }
+  nav button {
+    flex: 1 0 67px;
+    line-height: 1.2;
+  }
+  .modules .between h1 {
+    font-size: 1.8rem;
+  }
+}
 
-.enter{animation:rise .3s ease-out}@keyframes rise{from{opacity:0;transform:translateY(8px)}}@media(prefers-reduced-motion:reduce){.enter{animation:none}}
+.enter {
+  animation: rise 0.3s ease-out;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    animation: none;
+  }
+}
