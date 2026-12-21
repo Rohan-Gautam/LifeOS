@@ -31,6 +31,7 @@ import { dayKey, shift } from "@/lib/time";
 import type { ThemeConfig } from "@/lib/theme";
 import ThemeStudio, { type Library } from "./ThemeStudio";
 import {scheduled,applyTheme} from "@/lib/theme"
+import Link from "next/link"
 import { useRouter } from "next/navigation";
 import { paths } from "./Shell";
 import { quiet, type Preferences } from "@/lib/preferences";
@@ -727,7 +728,7 @@ return()=>clearInterval(timer)
       )}
       {page === 4 && (
         <>
-          <h1>Settings</h1>
+          <h1>Settings</h1><Link className="badge" href="/settings/landing">Edit public page ↗</Link>
           <ThemeStudio
             saved={user.theme}
             hour={hour}

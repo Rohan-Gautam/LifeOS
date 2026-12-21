@@ -1,0 +1,15 @@
+import {test,expect} from '@playwright/test'
+test('anonymous landing exposes only demo content',async({page})=>{
+await page.setViewportSize({width:360,height:800})
+await page.goto('/')
+await expect(page.getByText('Sign in',{exact:false})).toBeVisible()
+await page.getByRole('button',{name:'Memory'}).click()
+await expect(page.getByText('A preview of future recall')).toBeVisible()
+expect(await page.content()).not.toContain('test-owner')
+expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+await page.getByRole('link',{name:/Sign in/}).click()
+await page.getByLabel('Show characters').click()
+await expect(page.getByLabel('Password',{exact:true})).toHaveAttribute('type','text')
+await page.getByRole('switch').click()
+await expect(page.getByRole('switch')).toBeChecked()
+})

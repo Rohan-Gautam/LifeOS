@@ -6,7 +6,7 @@ export function proxy(req: NextRequest) {
       new URL(req.headers.get("origin")!).host !== req.headers.get("host"))
   )
     return new NextResponse(null, { status: 403 });
-  if (req.nextUrl.pathname != "/login" && !req.cookies.has("life"))
+  if (req.nextUrl.pathname !== "/" && req.nextUrl.pathname != "/login" && !req.cookies.has("life"))
     return NextResponse.redirect(new URL("/login", req.url));
 }
 export const config = {

@@ -20,7 +20,7 @@ async function run() {
     throw Error("Missing owner settings");
   const seed = z
     .object({
-      name: z.string(),
+      name: z.string(),publicAuthor:z.string().default("Independent developer"),
       jars: z.array(z.string()).default(["Travel", "Reserve", "Home"]),
       goals: z.array(
         z.tuple([z.string(), z.string(), z.string(), z.array(z.string())]),
@@ -46,6 +46,7 @@ async function run() {
   await query(
     sql`insert into user_settings(id,user_id,theme,preferences) values(${id},${id},${JSON.stringify(presets[0])},'{}') on conflict do nothing`,
   );
+  await query(sql`insert into core.landing(id,user_id,author,bio) values('home',${id},${seed.publicAuthor},'I build tools that help me turn long-term plans into manageable days.') on conflict do nothing`)
   for (const [i, [title, category, date, steps]] of seed.goals.entries()) {
     const key = id + "g" + i;
     await query(

@@ -251,3 +251,5 @@ export const activity = pgTable(
 
 export const core=pgSchema('core')
 export const assets=core.table('assets',{...base(),kind:text().notNull(),storage_url:text().notNull(),mime:text().notNull(),bytes:integer().notNull(),sha256:text().notNull(),width:integer().notNull(),height:integer().notNull(),alt:text().notNull()},t=>[index('asset_owner').on(t.user_id,t.kind,t.created_at)])
+
+export const landing=core.table("landing",{...base(),published:boolean().notNull().default(true),author:text().notNull(),bio:text().notNull(),link:text().notNull().default(""),reviewed:boolean().notNull().default(false)})

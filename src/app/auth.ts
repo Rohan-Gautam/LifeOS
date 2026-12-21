@@ -14,7 +14,10 @@ export async function login(data: FormData) {
   const [attempt] = await query<{ count: number }>(
     sql`insert into login_attempts(key,count,locked_until) values(${key},1,${now + 500}) on conflict(key) do update set count=case when login_attempts.locked_until<${now - 900000} then 1 else login_attempts.count+1 end,locked_until=${now + 500} where login_attempts.locked_until<=${now} returning count`,
   );
-  if (!attempt) redirect("/login?error=1");
+  if(!attempt){
+ const [row]=await query<{locked_until:string}>(sql`select locked_until from login_attempts where key=${key}`)
+ redirect("/login?error=1&wait="+Math.max(1,Math.ceil((Number(row?.locked_until)-now)/1000)))
+}
   const [u] = await query<{ id: string; password_hash: string }>(
     sql`select id,password_hash from users where username=${username}`,
   );
@@ -25,11 +28,11 @@ export async function login(data: FormData) {
     await query(
       sql`update login_attempts set locked_until=${now + Math.min(900000, 500 * 2 ** attempt.count)} where key=${key}`,
     );
-    redirect("/login?error=1");
+    redirect("/login?error=1&wait="+Math.min(900,2**(attempt.count-1)));
   }
   await query(sql`delete from login_attempts where key=${key}`);
   const token = randomBytes(32).toString("hex"),
-    maxAge = 86400 * 14;
+    maxAge = 86400 * (data.has("remember")?30:1);
   await query(
     sql`insert into sessions(id,user_id,expires_at) values(${digest(token)},${u.id},${new Date(now + maxAge * 1000).toISOString()})`,
   );
@@ -62,7 +65,7 @@ export async function changePassword(data: FormData) {
     password.length > 256 ||
     !(await verify(row.password_hash, String(data.get("current"))))
   )
-    redirect("/?error=password");
+    redirect("/settings/theme?error=password");
   await query(
     sql`update users set password_hash=${await hash(password)} where id=${u.id}`,
   );

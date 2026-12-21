@@ -63,3 +63,7 @@ The 44 presets cover nine collections. Favourites and schedules are part of the 
 ### Artwork and storage
 
 The public/art manifest lists original WebP panoramas, compact versions and 25 procedural silk wallpapers. The primary scene uses the original alpine panorama. Settings → Theme → Background accepts images. Resize and WebP conversion take place in the browser, followed by server-side re-encoding. Only metadata and asset references are persisted in PostgreSQL. For deployment connect a **private** Vercel Blob store and configure BLOB_READ_WRITE_TOKEN. Local development without a token uses ignored .local/assets files. PGlite tests use local files even when a token exists. Keep the same storage backend when moving data and back up the files separately. Exported themes reference private images on the same installation. Legacy inline-image presets require re-upload before saving. No existing data was rewritten. Resetting the planner does not purge the asset library.
+
+### Public surface
+
+The public tour uses static demo examples. Settings → Edit public page is the only place to approve and publish the byline, bio and HTTPS profile link. A draft can be seeded with publicAuthor in seed.local.json. The default withholds unreviewed text. Disable the public page to redirect visitors to sign-in. SITE_URL sets the absolute social preview origin. Sign-in lasts one day or 30 days if Remember this device is enabled.

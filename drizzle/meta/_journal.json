@@ -15,6 +15,13 @@
       "when": 1797877772168,
       "tag": "0001_greedy_bloodscream",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797878100433,
+      "tag": "0002_talented_vision",
+      "breakpoints": true
     }
   ]
 }

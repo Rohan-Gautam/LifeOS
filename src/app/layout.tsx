@@ -40,3 +40,4 @@ import "./finish.css";
 import "./kit.css";
 import Material from "@/components/Material";
 import "./material.css";
+import "./site.css";
