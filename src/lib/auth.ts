@@ -1,3 +1,4 @@
+import {getPreferences} from './preferences'
 import {cookies} from 'next/headers'
 import {redirect} from 'next/navigation'
 import {createHmac} from 'node:crypto'
@@ -11,7 +12,8 @@ export function digest(value:string){
 export async function requireUser(){
  const token=(await cookies()).get('life')?.value
  if(!token)redirect('/login')
- const [u]=await query<{id:string,name:string,timezone:string,theme:unknown}>(sql`select u.id,u.display_name as name,u.timezone,t.theme from users u join sessions s on s.user_id=u.id join user_settings t on t.user_id=u.id where s.id=${digest(token)} and s.expires_at>${new Date().toISOString()}`)
+ const [u]=await query<{id:string,name:string,timezone:string,theme:unknown,username:string,preferences:unknown}>(sql`select u.id,u.display_name as name,u.timezone,u.username,t.preferences,t.theme from users u join sessions s on s.user_id=u.id join user_settings t on t.user_id=u.id where s.id=${digest(token)} and s.expires_at>${new Date().toISOString()}`)
  if(!u)redirect('/login')
- return {...u,theme:migrateTheme(u.theme)}
+ return {...u,preferences:getPreferences(u.preferences),theme:migrateTheme(u.theme)}
 }
+

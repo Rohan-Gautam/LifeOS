@@ -5,9 +5,10 @@ import {GripVertical,Flower2} from 'lucide-react'
 import {fetchModules,putRecord} from '@/app/modules'
 import {type Modules,type Entry,type Table,rupees,stages,tabs,pipeline} from '@/lib/modules'
 import {shift} from '@/lib/time'
+import type {Preferences} from '@/lib/preferences'
 import type {Data} from '@/lib/core'
 import {RecordEditor,prompts} from './Records'
-type Props={page:number,today:string,core:Data}
+type Props={prefs:Preferences,page:number,today:string,core:Data}
 export default function Workspace(props:Props){
 const [data,set]=useState<Modules>(),[error,fail]=useState(false),[version,reload]=useState(0)
 useEffect(()=>{let active=true;fetchModules().then(rows=>{if(active)set(rows)}).catch(()=>{if(active)fail(true)});return()=>{active=false}},[version])
@@ -19,10 +20,10 @@ function Job({job,children}:{job:Entry<'job_applications'>,children:React.ReactN
 const {attributes,listeners,setNodeRef,transform}=useDraggable({id:job.id})
 return <article className="tile" style={transform?{position:'relative',zIndex:3,transform:'translate('+transform.x+'px,'+transform.y+'px)'}:{}}><button ref={setNodeRef} {...attributes} {...listeners} aria-label={'Move '+job.company} style={{touchAction:'none'}}><GripVertical size={15}/>{job.company}</button><b>{job.role}</b><p>{job.location} {job.salary_range}</p>{job.follow_up_on&&<small>Follow up · {job.follow_up_on}</small>}<p>{job.notes}</p><div className="row">{job.url&&<a href={job.url} rel="noreferrer" target="_blank">Listing ↗</a>}{children}</div></article>
 }
-function ModuleView({data,refresh,page,today,core}:Props&{data:Modules,refresh:()=>void}){
+function ModuleView({prefs,data,refresh,page,today,core}:Props&{data:Modules,refresh:()=>void}){
 const [month,pick]=useState(today.slice(0,7)),[message,say]=useState(''),[moving,move]=useState<{id:string,stage:string}>()
 const {job_applications:jobs,study_topics:topics,study_sessions:sessions,leetcode_counters:lc,transactions:money,money_goals:jars,rdr_items:clients,reviews}=data
-const start=shift(today,-((new Date(today).getUTCDay()+6)%7))
+const start=shift(today,-((new Date(today).getUTCDay()+(prefs.weekStart==='Sunday'?0:6))%7))
 const week=(date:string|null)=>date&&date>=start&&date<=today
 const applied=jobs.filter(j=>week(j.applied_on)).length,follow=jobs.filter(j=>j.follow_up_on&&j.follow_up_on<=today&&!['Offer','Rejected'].includes(j.stage)),sent=jobs.filter(j=>j.applied_on)
 const minutes=sessions.filter(s=>week(s.day_key)).reduce((n,s)=>n+s.minutes,0)
@@ -46,7 +47,7 @@ const colors=['accent','second','third','success','warning','danger']
 const slices=categories.map((cat,i)=>{const from=angle;angle+=sum('Expense',monthly.filter(t=>t.category===cat))/spent*100;return 'var(--'+colors[i%6]+') '+from+'% '+angle+'%'})
 return <div className="modules">
 <div className="between"><h1>{tabs[page]}</h1>{[editor('job_applications','Add application'),editor('study_topics','Add topic'),editor('transactions','Add transaction'),editor('rdr_items','Add opportunity'),editor('reviews','Reflect on this week',reviews.find(r=>r.week_key===start))][page]}</div><p role="status">{message}</p>
-{page===0&&<><section className="glass"><h2>{applied} / 10 applications this week</h2>{bar(applied,10)}<p>{Math.max(0,10-applied)} to target · {follow.length} follow-ups due · {Math.round(sent.filter(j=>!['Applied','Saved'].includes(j.stage)).length/Math.max(1,sent.length)*100)}% response rate</p>{follow.map(j=><small key={j.id}>{j.company} · {j.follow_up_on} </small>)}</section>
+{page===0&&<><section className="glass"><h2>{applied} / {prefs.weeklyTarget} applications this week</h2>{bar(applied,prefs.weeklyTarget)}<p>{Math.max(0,prefs.weeklyTarget-applied)} to target · {follow.length} follow-ups due · {Math.round(sent.filter(j=>!['Applied','Saved'].includes(j.stage)).length/Math.max(1,sent.length)*100)}% response rate</p>{follow.map(j=><small key={j.id}>{j.company} · {j.follow_up_on} </small>)}</section>
 {!jobs.length&&<p>Save a role to begin your pipeline.</p>}
 <DndContext onDragEnd={({active,over})=>{if(over)void relocate(String(active.id),String(over.id))}}><div className="board">{stages.map(stage=><Lane stage={stage} key={stage}>{jobs.filter(j=>(moving?.id===j.id?moving.stage:j.stage)===stage).map(j=><Job key={j.id} job={j}>{editor('job_applications','Edit',j)}</Job>)}</Lane>)}</div></DndContext>
 <section className="glass"><h2>Offers</h2>{jobs.filter(j=>j.stage==='Offer').map(j=><p key={j.id}>{j.company} · {j.salary_range} · {j.location} · {j.notes}</p>)}{!jobs.some(j=>j.stage==='Offer')&&<p>Offers appear here for comparison.</p>}</section></>}
@@ -68,3 +69,4 @@ return <article className="tile" key={j.id}><div className="jar"><div style={{he
 </div>
 }
 function statusesIndex(s:string){return ['New','Learning','Review','Mastered'].indexOf(s)}
+

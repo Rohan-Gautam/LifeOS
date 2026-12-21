@@ -10,6 +10,7 @@ import {dayKey,shift} from '@/lib/time'
 import type {ThemeConfig} from '@/lib/theme'
 import ThemeStudio,{type Library} from './ThemeStudio'
 import {applyTheme} from '@/lib/theme'
+import {quiet,type Preferences} from '@/lib/preferences'
 import {Account} from './Account'
 import {Scene} from './Scene'
 import {DndContext,closestCenter} from '@dnd-kit/core'
@@ -17,7 +18,7 @@ import {Sortable} from './Sortable'
 import {Overview,Dial,Clock} from './Overview'
 import {Focus} from './Focus'
 const nav=['Today','Journey','Tasks','Habits','Settings',...tabs],icons=[Sun,Route,ListChecks,Sprout,Settings,Briefcase,BookOpen,Wallet,Coffee,CalendarDays]
-type Props={settings:boolean,library:Library,data:Data,user:{id:string,name:string,timezone:string,theme:ThemeConfig},today:string,hour:number}
+type Props={settings:boolean,library:Library,data:Data,user:{preferences:Preferences,username:string,id:string,name:string,timezone:string,theme:ThemeConfig},today:string,hour:number}
 type Editor='Task'|'Goal'|'Habit'|'Milestone'|'Close the day'|'Shortcuts'
 export default function Dashboard({settings,library,data,user,today,hour}:Props){
 const [page,navigate]=useState(settings?4:0),[filter,view]=useState('Inbox'),[editor,open]=useState<Editor>('Task'),[edit,select]=useState(''),[goal,link]=useState(''),[rough,reduce]=useState(false),[phase,preview]=useState(hour<11?0:hour<16?1:hour<20?2:3),[snoozed,snooze]=useState(false)
@@ -87,7 +88,7 @@ return <article className="tile" key={h.id}><button className={level?'primary':'
 <div className="dots">{cells.map(d=><i key={d} title={d} data-level={history.find(l=>l.day_key===d)?.level}/>)}</div>
 <small><Flame size={15}/> {stats.current} · {level||h.minimum_version_text}</small>
 {detail&&<><p>{h.cue_text}</p><p>Best {stats.best} · {Math.round(history.filter(l=>cells.includes(l.day_key)&&l.level!=='freeze').length/84*100)}% in 12 weeks</p></>}
-<div className="row"><button onClick={()=>log('minimum')}>Minimum</button><button onClick={()=>log('freeze')}>Freeze · {2-history.filter(l=>l.level==='freeze'&&l.day_key.startsWith(today.slice(0,7))).length}</button>{detail&&<button aria-label={'Edit '+h.title} onClick={()=>show('Habit',h.id)}><Pencil size={16}/></button>}</div></article>})}<button onClick={()=>show('Habit')}>+ Add habit</button></div>}
+<div className="row"><button onClick={()=>log('minimum')}>Minimum</button><button onClick={()=>log('freeze')}>Freeze · {Math.max(0,user.preferences.freezes-history.filter(l=>l.level==='freeze'&&l.day_key.startsWith(today.slice(0,7))).length)}</button>{detail&&<button aria-label={'Edit '+h.title} onClick={()=>show('Habit',h.id)}><Pencil size={16}/></button>}</div></article>})}<button onClick={()=>show('Habit')}>+ Add habit</button></div>}
 async function submit(f:FormData){
 const get=(k:string)=>String(f.get(k)||'').trim(),title=get('title'),id=edit||undefined,date=get('date')||null
 let a:Action
@@ -110,13 +111,13 @@ send({kind:'order',ids})
 {user.theme.background.mode==='scene'&&<div className="sky"><Scene scene={user.theme.background.scene} phase={phase}/></div>}
 <header><h2><Orbit color="var(--accent)" size={30}/> LifeOS</h2><nav>{[0,1,2,3,5,6,7,8,9,4].map(i=>{const label=nav[i],Icon=icons[i];return <button key={label} aria-current={page===i?'page':undefined} onClick={()=>go(i)}><Icon size={18}/> {label}</button>})}</nav><Clock zone={user.timezone}/><button className="primary" onClick={()=>show('Task')}><Plus size={18}/> Capture</button></header>
 {page===0&&<>
-<section className="glass hero"><Scene scene={user.theme.background.scene} phase={user.theme.background.scene.followTimeOfDay?phase:2}/><div className="intro"><small>{new Date(today).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})} · {total} min focused</small>
+<section className="glass hero">{user.preferences.scene&&<Scene scene={user.theme.background.scene} phase={user.theme.background.scene.followTimeOfDay?phase:2}/>}<div className="intro"><small>{new Date(today).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})} · {total} min focused</small>
 <h1>Good {hour<12?'morning':hour<17?'afternoon':'evening'},<br/><em>{user.name}.</em></h1><p>{rough?'One small step is enough.':wins+' of '+top.length+' priorities complete'}</p>
-<div className="row"><button className="primary" onClick={()=>show('Close the day')}>{day?.closed_at?'Day closed':'Close the day'}</button><button onClick={()=>reduce(!rough)}>{rough?'Show all':'Rough day?'}</button></div></div><Dial value={score}/><button className="phase" onClick={()=>preview((phase+1)%4)}>{['Morning','Noon','Evening','Night'][phase]} ↻</button></section>
+<div className="row"><button className="primary" onClick={()=>show('Close the day')}>{day?.closed_at?'Day closed':'Close the day'}</button><button onClick={()=>reduce(!rough)}>{rough?'Show all':'Rough day?'}</button></div></div><Dial value={score}/>{user.preferences.scene&&<button className="phase" onClick={()=>preview((phase+1)%4)}>{['Morning','Noon','Evening','Night'][phase]} ↻</button>}</section>
 {!rough&&<Overview data={data} total={total} today={today} go={go}/>}
 <div className="columns"><section className="glass priorities"><h2>{rough?'One priority':'Top 3 priorities'}</h2>{top.slice(0,rough?1:3).map(taskRow)}{top.length<(rough?1:3)&&<button className="ghost" onClick={()=>{go(2);view('Inbox')}}>+ Choose a priority</button>}
 {!rough&&!top.length&&active.slice(0,2).map(t=><button className="candidate" key={t.id} onClick={()=>send({kind:'pin',id:t.id,day:today})}><Star size={15}/> {t.title}<Plus size={15}/></button>)}</section>
-{!rough&&!snoozed&&<section className="glass suggestion"><small><Sparkles size={18}/> NEXT BEST ACTION</small><h2>{next.title}</h2><p>{next.reason}</p><div className="row"><button className="primary" onClick={()=>next.task?send({kind:'complete',id:next.task,done:true},{kind:'complete',id:next.task,done:false}):go(next.goal?1:3)}>{next.task?'Mark done':'Explore'} <ArrowRight size={16}/></button><button onClick={()=>snooze(true)}>Snooze</button></div></section>}</div>
+{!rough&&!snoozed&&<section className="glass suggestion"><small><Sparkles size={18}/> {quiet(String(hour).padStart(2,"0")+":00",user.preferences)?"QUIET HOURS · ":""}NEXT BEST ACTION</small><h2>{next.title}</h2><p>{next.reason}</p><div className="row"><button className="primary" onClick={()=>next.task?send({kind:'complete',id:next.task,done:true},{kind:'complete',id:next.task,done:false}):go(next.goal?1:3)}>{next.task?'Mark done':'Explore'} <ArrowRight size={16}/></button><button onClick={()=>snooze(true)}>Snooze</button></div></section>}</div>
 <section className="glass rhythm"><h2>Daily rhythm</h2>{habitGrid()}</section>
 {!rough&&<div className="columns"><section className="glass"><h2>On the horizon</h2>{goals.filter(g=>g.target_date&&g.target_date>=today).slice(0,3).map(g=><p className="between" key={g.id}>{g.title}<b>{(Date.parse(g.target_date!)-Date.parse(today))/86400000} days</b></p>)}<button onClick={()=>go(1)}>View journey →</button></section><Focus save={save} owner={user.id} task={next.task||null} total={total}/></div>}</>}
 {page===1&&<><div className="between"><h1>Journey</h1><button onClick={()=>show('Goal')}>+ Goal</button></div>
@@ -130,8 +131,8 @@ return <section key={g.id} className="glass"><div className="between"><h2>{g.tit
 <div className="row">{['Inbox','Today','Upcoming','By goal','Done'].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>view(f)}>{f}</button>)}</div>
 {filter==='By goal'?goals.map(g=><details key={g.id}><summary>{g.title}</summary>{active.filter(t=>t.goal_id===g.id).map(taskRow)}<button onClick={()=>show('Task','',g.id)}>+ Task</button></details>):(()=>{const list=filter==='Done'?tasks.filter(t=>t.status==='done'):active.filter(t=>filter==='Inbox'||(filter==='Today'?t.top===today||t.due&&t.due<=today:t.due&&t.due>today));return list.length?list.map(taskRow):<p>Nothing here yet. Capture a next step.</p>})()}</section>}
 {page===3&&<><section className="glass"><h1>Habits</h1>{habitGrid(true)}</section><section className="glass"><h2>{year} in pixels</h2><p>Mood · lighter pixels reflect brighter days.</p><div className="pixels">{Array.from({length:(Date.parse(year+'-12-31')-Date.parse(first))/86400000+1},(_,i)=>{const d=shift(first,i),m=days.find(x=>x.day_key===d)?.mood;return <i key={d} title={d+' · '+(m||'No entry')} style={{background:'var(--accent)',opacity:m?m/5:.1}}/>})}</div></section></>}
-{page>=5&&<Workspace page={page-5} today={today} core={data}/>}
-{page===4&&<><h1>Settings</h1><ThemeStudio saved={user.theme} hour={hour} library={library} earned={steps.some(s=>s.done)}/><Account/></>}
+{page>=5&&<Workspace prefs={user.preferences} page={page-5} today={today} core={data}/>}
+{page===4&&<><h1>Settings</h1><ThemeStudio saved={user.theme} hour={hour} library={library} earned={steps.some(s=>s.done)}/><Account user={user}/></>}
 <dialog ref={dialog} className="glass"><div className="between"><h2>{edit?'Edit ':''}{editor}</h2><button aria-label="Dismiss" onClick={()=>dialog.current?.close()}>×</button></div>
 {editor==='Shortcuts'?<><p>Q capture · G then T/J/A/H/S · ? shortcuts</p>{nav.map((n,i)=><button key={n} onClick={()=>{go(i);dialog.current?.close()}}>{n}</button>)}</>:<form key={editor+edit+goal} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget,(e.nativeEvent as SubmitEvent).submitter);start(()=>submit(f))}}>
 {editor!=='Close the day'&&<label>Title<input name="title" required maxLength={240} defaultValue={current?.title||target?.title||habit?.title} placeholder={editor==='Task'?'Read tomorrow 15m !1':'Name your next step'}/></label>}
@@ -144,6 +145,7 @@ return <section key={g.id} className="glass"><div className="between"><h2>{g.tit
 <button disabled={pending}>Save</button></form>}</dialog>
 {toast&&<div className="toast glass" role="status">{toast.msg} {toast.undo&&<button onClick={()=>send(toast.undo!)}>Undo</button>}</div>}
 </DndContext>}
+
 
 
 

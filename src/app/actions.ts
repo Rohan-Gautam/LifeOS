@@ -41,7 +41,7 @@ case 'habit':await query(a.id?sql`update habits set title=${a.title},minimum_ver
 case 'log':
 if(a.level==='clear')await query(sql`delete from habit_logs where user_id=${owner} and habit_id=${a.id} and day_key=${day}`)
 else {
-if(a.level==='freeze'&&(await query(sql`select id from habit_logs where user_id=${owner} and level='freeze' and habit_id=${a.id} and substr(cast(day_key as text),1,7)=${day.slice(0,7)}`)).length>=2)return 'Both freezes used this month.'
+if(a.level==='freeze'&&(await query(sql`select id from habit_logs where user_id=${owner} and level='freeze' and habit_id=${a.id} and substr(cast(day_key as text),1,7)=${day.slice(0,7)}`)).length>=u.preferences.freezes)return 'All freezes used this month.'
 await query(sql`insert into habit_logs(id,user_id,habit_id,day_key,level) select ${id},${owner},id,${day},${a.level} from habits where id=${a.id} and user_id=${owner} on conflict(habit_id,day_key) do update set level=excluded.level,updated_at=${now} where habit_logs.user_id=${owner}`)
 }break
 case 'goal':await query(a.id?sql`update goals set title=${a.title},why=${a.why||''},target_date=${a.date},category=${a.category} where id=${a.id} and user_id=${owner}`:sql`insert into goals(id,user_id,title,why,target_date,category) values(${id},${owner},${a.title},${a.why||''},${a.date},${a.category})`);break
@@ -52,6 +52,7 @@ case 'focus':if(a.task&&!(await query(sql`select id from tasks where id=${a.task
 await query(sql`insert into study_sessions(id,user_id,day_key,minutes,task_id) values(${a.id},${owner},${day},${a.minutes},${a.task}) on conflict do nothing`)
 }
 }catch{return 'Could not save. Retry shortly.'}
-revalidatePath('/')
+revalidatePath('/','layout')
 return ''
 }
+

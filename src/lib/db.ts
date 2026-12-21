@@ -39,3 +39,18 @@ export async function query<T=Record<string,unknown>>(statement:SQL):Promise<T[]
 
 
 
+export async function atomic(statements:SQL[]){
+const dialect=new PgDialect()
+const queries=statements.map(s=>dialect.sqlToQuery(s))
+if(!local){
+ const client=neon(process.env.DATABASE_URL!)
+ await client.transaction(queries.map(q=>client.query(q.sql,q.params)))
+ return
+}
+const db=await sqlite()
+db.exec('BEGIN IMMEDIATE')
+try{
+for(const q of queries)db.prepare(q.sql.replace(/\$\d+/g,'?')).run(...q.params.map(p=>typeof p==='boolean'?Number(p):p) as import('node:sqlite').SQLInputValue[])
+db.exec('COMMIT')
+}catch(e){db.exec('ROLLBACK');throw e}
+}
