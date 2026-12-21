@@ -2,6 +2,8 @@
   "name": "lifeos",
   "private": true,
   "scripts": {
+    "backup":"node --env-file=.env.local --import tsx scripts/maintenance.ts backup",
+    "webhooks":"node --env-file=.env.local --import tsx scripts/maintenance.ts webhooks",
     "dev": "next dev --webpack",
     "build": "node scripts/controls.mjs && next build --webpack",
     "start": "next start",

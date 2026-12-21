@@ -43,3 +43,32 @@ expect((await call(alice,path,{status:'done'},'PATCH')).status).toBe(200)
 expect((await call(alice,path,{title:'Stale'},'PATCH')).status).toBe(409)
 expect((await (await call(alice,path)).json()).data.title).toBe('Owner A')
 })
+test('webhooks sign the body and encrypted full schema backup restores across fresh PostgreSQL instances',async()=>{
+ const {backup,restoreEmptyTestDatabase,signature,encrypt,decrypt,drain}=await import('../../src/lib/operations')
+ const {vi}=await import('vitest')
+ process.env.DATA_ENCRYPTION_KEY=randomBytes(32).toString('base64')
+ process.env.BACKUP_SECRET=randomBytes(32).toString('hex')
+ process.env.WEBHOOK_SECRET=randomBytes(32).toString('hex')
+ process.env.WEBHOOK_URL='https://example.invalid/events'
+ const mock=vi.fn(async (_:unknown,init:RequestInit)=>{
+ const headers=init.headers as Record<string,string>
+ expect(headers['LifeOS-Signature']).toBe(signature(process.env.WEBHOOK_SECRET!,headers['LifeOS-Timestamp']+'.'+init.body))
+ return new Response(null,{status:204})
+ })
+ vi.stubGlobal('fetch',mock)
+ try{await drain();expect(mock.mock.calls.length).toBeGreaterThan(0)
+ expect((await db.query('select id from core.events where sent_at is null')).rows).toHaveLength(0)
+ }finally{vi.unstubAllGlobals()}
+ expect(decrypt(encrypt('sample','service'),'service')).toBe('sample')
+ const file=await backup()
+ expect(file).not.toContain('orchid')
+ const other=new PGlite()
+ try{
+ await migrate(drizzle(other),{migrationsFolder:'drizzle'})
+ Object.assign(globalThis,{pgTest:other})
+ await restoreEmptyTestDatabase(file)
+ expect((await other.query('select id from mem.recall')).rows).toHaveLength(1)
+ expect((await other.query('select id from agent.api_tokens')).rows).toHaveLength(3)
+ await expect(restoreEmptyTestDatabase(file)).rejects.toThrow(/empty/)
+ }finally{Object.assign(globalThis,{pgTest:db});await other.close()}
+},60000)

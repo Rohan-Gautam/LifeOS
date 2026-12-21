@@ -18,3 +18,5 @@ M4 all 44 presets, local palette extraction and scheduling. Build, lint, typeche
 M5 delivered responsive WebP art, manifest and private image storage. Neon migration applied. 7 unit and 5 browser tests, lint, build and types passed. Blob production access needs owner configuration. Next M6 landing and login.
 M6 public demo, editable public profile, robots and split login. Verified live Neon sign-in/out, 360px anonymous page, 7 tests and 6 browser flows, lint, typecheck and build. Next M7. Lighthouse pending M9.
 M7 capsule, badges, focus, calm mode, named layouts, sound, simple walkthrough and widgets passed all gates (7 unit, 6 browser). Pace estimate, full onboarding checklist and icon choices pending. Next M8 database and memory.
+
+M8 memory API, approvals, token management, webhook signing and encrypted backup tests passed. All 11 unit tests, 7 browser tests, typecheck, lint and production build passed. Production configuration pending. Next M9 hardening.
