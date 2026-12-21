@@ -44,7 +44,7 @@ export function Focus({
       <div className="row">
         {timer ? (
           <>
-            <h2>
+            <h2 className="led">
               {Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}
             </h2>
             {s === 0 && (

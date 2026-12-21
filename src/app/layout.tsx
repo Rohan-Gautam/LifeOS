@@ -31,10 +31,12 @@ export default async function Layout({
       <head>
         <style id="theme-vars">{themeCSS(theme)}</style>
       </head>
-      <body className="user-theme">{children}</body>
+      <body className="user-theme"><Material/>{children}</body>
     </html>
   );
 }
 
 import "./finish.css";
 import "./kit.css";
+import Material from "@/components/Material";
+import "./material.css";

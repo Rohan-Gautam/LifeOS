@@ -17,7 +17,12 @@ const custom = z
           ),
       ),
   );
+export const materials=['Liquid Glass','Frosted/Acrylic','Crystal','Soft Clay','Brushed Metal','Paper/Linen'] as const
 export const schema = z.object({
+material:z.enum(materials).default('Liquid Glass'),
+lighting:z.enum(['Fixed','Clock','Pointer']).default('Fixed'),
+quality:z.enum(['Auto','Lite','Full']).default('Auto'),
+lightAngle:n(360).default(130),
   custom: custom.optional(),
   version: z.literal(1),
   name: z.string().trim().min(1).max(48),
@@ -319,7 +324,11 @@ export function variables(t: ThemeConfig, light = t.mode === "light") {
             "," +
             s +
             ")";
-  const vars: Record<string, string | number> = {
+  const index=materials.indexOf(t.material)
+const vars: Record<string, string | number> = {
+shine:solid?0:[1,.6,1.55,.5,.85,.25][index],
+finish:solid?'none':['linear-gradient(150deg,transparent, rgb(255 255 255/.025))','repeating-radial-gradient(rgb(255 255 255/.045),transparent 3px)','linear-gradient(55deg,transparent 48%,rgb(255 255 255/.075) 52%,transparent 65%)','linear-gradient(145deg,rgb(255 255 255/.12),rgb(0 0 0/.1))','repeating-linear-gradient(0deg,rgb(255 255 255/.05) 0 1px,transparent 1px 3px)','repeating-linear-gradient(90deg,rgb(245 204 150/.08) 0 2px,transparent 2px 5px)'][index],
+lighting:t.lighting,quality:t.quality,direction:t.lightAngle+'deg',
     heading: a.dyslexiaFont ? "Verdana" : family,
     body: a.dyslexiaFont
       ? "Verdana"
@@ -349,7 +358,7 @@ export function variables(t: ThemeConfig, light = t.mode === "light") {
     tint,
     "glass-opacity-effective": effective.opacity,
     boost: g.level2Boost,
-    blur: (solid ? 0 : g.blur) + "px",
+    blur: (solid ? 0 : Math.min(40,g.blur*[1,1.5,.52,.16,.24,0][index])) + "px",
     sat: g.saturate + "%",
     line: g.borderColor,
     edge: a.highContrast ? 1 : g.borderOpacity,

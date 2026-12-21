@@ -1,8 +1,8 @@
 "use client";
-import { Select, Switch, Slider, ColorField } from "./ui/Kit";
+import { RotaryKnob, Select, Switch, Slider, ColorField } from "./ui/Kit";
 import { useEffect, useState, useTransition } from "react";
 import {
-  presets,
+  materials, presets,
   applyTheme,
   schema,
   variables,
@@ -433,6 +433,10 @@ export default function ThemeStudio({
         </details>
         <details>
           <summary>Glass</summary>
+{choice("material",[...materials])}
+{choice("lighting",["Fixed","Clock","Pointer"])}
+{choice("quality",["Auto","Lite","Full"])}
+<label>Light angle {theme.lightAngle}°<RotaryKnob label="Light angle" value={Math.round(theme.lightAngle/3.6)} onChange={v=>patch("lightAngle",Math.round(v*3.6))}/></label>
           {toggle("glass.enabled")}
           {choice("glass.contrastGuard", ["strict", "balanced", "off"])}
           {slider("glass.opacity", 0.95, 0.05)}
