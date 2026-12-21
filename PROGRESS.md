@@ -3,3 +3,12 @@ A foundation gates passed including production login/logout smoke on isolated SQ
 B core views implemented. Typecheck, lint, five unit tests, production build, Playwright task and habit flow at four widths, and live Neon login/logout passed. Pending refinements include offline capture, bulk task actions and close-day carryover. Next C theme customizer.
 C theme editor and library implemented. Typecheck, lint, six unit tests, build and Playwright with persisted accent and opacity passed. Limited CSS declarations, one reward, auto mode follows OS. Next D modules.
 D account preferences and signed backup restore passed production smoke. Phase 2 M1 next. Replace test adapter and reproduce missing auto-save.
+
+## Phase 2 — M1 verified checkpoint
+
+- Reproduced the lost preset without manual Save. Implemented 600 ms autosave, retry, server-side head styles, browser cache and a non-image cookie. The original regression test is red on d38b0f3 and green at this checkpoint.
+- Replaced SQLite with PGlite running the PostgreSQL migrations. Production still uses pooled Neon. Both migrations and seed run twice per test server. Login and logout also verified separately on Neon.
+- Ten planner routes now have a persistent shell, skeletons, prefetch, transitions and optimistic edits. Parallel server reads and a shared client reduce extra round trips. Memory and Agent routes are deferred until their M8 implementation. No latency or Lighthouse claims yet.
+- Gates passed on dd48596. Production build, typecheck, lint, 7 Vitest cases, and 2 Playwright flows (all-module smoke including backup/restore, theme across refresh, re-login and a second context). No deployment performed.
+- Next M2. Audit found seven native selects in ThemeStudio, Dashboard, Records and Account. Start with accessible Base UI or Radix controls, including dynamic field types in Records, then migrate date/time, colour, range and remaining controls. Add /settings/kit, a build guard and keyboard tests. Keep the theme regression test meaningful when changing controls. Repeat all gates.
+- Remaining sequence M3 materials and trace, M4 44 themes, M5 art and object storage, M6 public landing/login, M7 personalisation, M8 Postgres memory and scoped API, M9 hardening. Existing image themes still store inline data. No public site, API tokens, assistant schemas, role grants or webhook delivery exist yet.
