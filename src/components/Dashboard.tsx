@@ -1,5 +1,5 @@
 "use client";
-import {Select,DatePicker} from './ui/Kit'
+import { Select, DatePicker } from "./ui/Kit";
 import { preview as previewData } from "@/lib/optimistic";
 import {
   useOptimistic,

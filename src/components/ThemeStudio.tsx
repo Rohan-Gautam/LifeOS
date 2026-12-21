@@ -1,5 +1,5 @@
 "use client";
-import {Select,Switch,Slider,ColorField} from './ui/Kit'
+import { Select, Switch, Slider, ColorField } from "./ui/Kit";
 import { useEffect, useState, useTransition } from "react";
 import {
   presets,
@@ -115,7 +115,10 @@ export default function ThemeStudio({
     return (
       <label key={path}>
         <span>{label(path)}</span>
-        <Switch checked={!!value(path)} onCheckedChange={v=>patch(path,v)}/>
+        <Switch
+          checked={!!value(path)}
+          onCheckedChange={(v) => patch(path, v)}
+        />
       </label>
     );
   }
@@ -140,7 +143,14 @@ export default function ThemeStudio({
       <div key={path} className="slider">
         <label>
           {label(path)}
-          <Slider label={label(path)} min={min} max={max} step={step} value={[v]} change={([n])=>patch(path,n)}/>
+          <Slider
+            label={label(path)}
+            min={min}
+            max={max}
+            step={step}
+            value={[v]}
+            change={([n]) => patch(path, n)}
+          />
         </label>
         <input
           aria-label={label(path) + " value"}
@@ -171,7 +181,7 @@ export default function ThemeStudio({
         </summary>
         <label>
           {name}
-          <ColorField value={v} change={v=>patch(path,v)}/>
+          <ColorField value={v} change={(v) => patch(path, v)} />
         </label>
         <label>
           Hex
@@ -188,7 +198,18 @@ export default function ThemeStudio({
         {["Lightness", "Chroma", "Hue"].map((s, i) => (
           <label key={s}>
             {s}
-            <Slider label={s} max={[1,.4,360][i]} step={i===2?1:.001} value={[[L,C,H][i]]} change={([n])=>patch(path,color(i===0?n:L,i===1?n:C,i===2?n:H))}/>
+            <Slider
+              label={s}
+              max={[1, 0.4, 360][i]}
+              step={i === 2 ? 1 : 0.001}
+              value={[[L, C, H][i]]}
+              change={([n]) =>
+                patch(
+                  path,
+                  color(i === 0 ? n : L, i === 1 ? n : C, i === 2 ? n : H),
+                )
+              }
+            />
           </label>
         ))}
       </details>

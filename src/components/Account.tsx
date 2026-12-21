@@ -1,5 +1,5 @@
 "use client";
-import {Select,TimePicker,Switch} from './ui/Kit'
+import { Select, TimePicker, Switch } from "./ui/Kit";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { logout, changePassword } from "@/app/auth";

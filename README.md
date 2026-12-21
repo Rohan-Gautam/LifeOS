@@ -49,3 +49,7 @@ Import the repository into Vercel as Next.js. Set DATABASE_URL and AUTH_SECRET i
 
 Q opens Capture. Press G then T, J, A, H or S for Today, Journey, Tasks, Habits or Settings. Use ? or Ctrl/Cmd+K for the navigation sheet. Space activates a focused button. Capture understands today, tomorrow, ISO dates, 15m and !1 through !3.
 
+
+### Control library decisions
+
+Open /settings/kit after signing in for visual and keyboard checks. The page stays out of navigation. Radix handles focus, overlay dismissal, ranges, multi-state controls and keyboard navigation. The searchable choice list preserves HTML form names, and date selection uses React DayPicker with local calendar dates. Accent entry accepts hex directly and uses the browser eyedropper where available. Numeric range fields commit on blur. Custom styling applies to semantic buttons, text fields and dialogs throughout the planner. The build guard checks explicit native select, colour, date, time and range elements outside the UI directory. Dynamic field types also need review.
