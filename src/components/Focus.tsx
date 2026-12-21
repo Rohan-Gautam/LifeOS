@@ -6,12 +6,12 @@ export function Focus({
   save,
   task,
   total,
-  owner,
+  owner,embedded=false,
 }: {
   save: (a: Action) => Promise<boolean>;
   task: string | null;
   total: number;
-  owner: string;
+  owner: string;embedded?:boolean;
 }) {
   const key = "focus:" + owner;
   const [timer, set] = useState<Timer | null>(null),
@@ -31,7 +31,7 @@ export function Focus({
   }
   const s = timer ? Math.max(0, Math.ceil((timer.end - now) / 1000)) : 0;
   return (
-    <section className="glass" id="focus">
+    <section className="glass" id={embedded?undefined:"focus"}>
       <h2>
         <Flower2 /> Focus garden
       </h2>

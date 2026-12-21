@@ -12,3 +12,12 @@ html[data-light=Clock] .glass{--light-angle:var(--clock-angle)}html[data-light=P
 body:before{background-position:var(--focal),center,center}.landscape{background-image:var(--panorama)}.portrait{display:inline-grid;position:relative;vertical-align:middle}.portrait:after{content:"";position:absolute;inset:-2px;background:var(--avatar) center/cover;border-radius:50%}
 .modules>.between{background:linear-gradient(90deg,var(--tint),transparent),var(--panorama) center/cover;border-radius:var(--radius);padding:var(--space)}
 @media(max-width:650px){.landscape{background-image:var(--mobile)}}
+
+.capsule{font-size:.78rem;border-radius:28px}.capsule i{display:inline-block;border-radius:50%;width:18px;height:18px;mask:radial-gradient(circle,transparent 41%,black 45%);vertical-align:middle;margin-right:8px}
+nav button{position:relative}.count{position:absolute;top:0;right:4px;padding:2px 5px;background:var(--second);color:var(--tint);border-radius:12px;font-size:10px}
+.widgets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wide{grid-column:1/-1}.widgets .columns{margin:0}.widgets .half .columns{grid-template-columns:1fr}.half .metrics{grid-template-columns:repeat(2,1fr)}
+.remaining{padding:10px 16px;border-radius:var(--radius);background:color-mix(in srgb,var(--tint) 75%,transparent)}.remaining progress{max-width:60%}
+.immersive::backdrop{background:var(--base)}.immersive h1{font-size:2rem}
+.breathe .landscape{animation:breathe 11s ease-in-out infinite alternate}@keyframes breathe{to{transform:scale(1.08)}}
+body[data-calm=true]{--duration:400ms;--ambient:paused;--sat:85%;--glow:0}
+@media(max-width:840px){.widgets{display:block}.widgets>div{margin-block:12px}header{flex-wrap:wrap}#capsule{order:4;width:100%}.capsule{width:100%}.remaining progress{max-width:38%}}

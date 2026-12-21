@@ -73,12 +73,12 @@ export default function Shell({ zone }: { zone: string }) {
               aria-current={page === i ? "page" : undefined}
               onClick={() => go(i)}
             >
-              <Icon size={18} /> {label}
+              <Icon size={18} /> {label}<span aria-hidden id={"badge"+i}/>
             </button>
           );
         })}
       </nav>
-      <Clock zone={zone} />
+      <div id="capsule"/><Clock zone={zone} />
       <button
         className="primary"
         onClick={() => window.dispatchEvent(new Event("capture"))}

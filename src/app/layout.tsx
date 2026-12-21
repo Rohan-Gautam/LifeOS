@@ -31,7 +31,7 @@ export default async function Layout({
       <head>
         <style id="theme-vars">{themeCSS(u?scheduled(theme,u.timezone):theme)}</style>
       </head>
-      <body className="user-theme"><Material/>{children}</body>
+      <body className="user-theme" data-calm={u?.preferences.calm}><Material/>{children}</body>
     </html>
   );
 }

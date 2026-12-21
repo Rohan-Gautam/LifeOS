@@ -17,6 +17,11 @@ test("owner session", async ({ page }) => {
     if (width === 360) await page.screenshot({ path: ".local/mobile.png" });
     if (width === 1280) await page.screenshot({ path: ".local/today.png" });
   }
+  await click('Day capsule')
+  await expect(page.getByRole('dialog')).toContainText('Left today')
+  await page.keyboard.press('Escape')
+  await click('Focus mode')
+  await click('Leave focus')
   await click("Capture");
   await page.getByLabel("Title").fill("Verify persistence 15m");
   await click("Save");

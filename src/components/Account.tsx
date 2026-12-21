@@ -87,7 +87,10 @@ export function Account({
             <input name="timezone" defaultValue={user.timezone} required />
           </label>
           <label>
-            Start of week
+Greeting<Select name="greeting" defaultValue={p.greeting}>{['Time of day','Hello','Welcome'].map(n=><option key={n}>{n}</option>)}</Select></label>
+<label>Home page<Select name="home" defaultValue={p.home}>{['today','tasks','habits','journey','study','finance','jobs','review','rdr'].map(n=><option key={n}>{n}</option>)}</Select></label>
+{(['badges','calm','breathing','audio'] as const).map((key,i)=><label key={key}><Switch name={key} defaultChecked={p[key]}/> {['Nav badges','Calm mode','Breathe with the scene','Soft completion sounds'][i]}</label>)}
+<label>Start of week
             <Select name="weekStart" defaultValue={p.weekStart}>
               <option>Monday</option>
               <option>Sunday</option>

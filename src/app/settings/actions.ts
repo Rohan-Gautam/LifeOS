@@ -48,7 +48,7 @@ export async function updateProfile(f: FormData) {
     })
     .safeParse(fields);
   const prefs = preferences.safeParse({
-    ...fields,
+    ...u.preferences,...fields,badges:!!fields.badges,calm:!!fields.calm,breathing:!!fields.breathing,audio:!!fields.audio,
     weeklyTarget: Number(fields.weeklyTarget),
     freezes: Number(fields.freezes),
     scene: !!fields.scene,
@@ -156,4 +156,13 @@ export async function restoreData(
   }
   revalidatePath("/", "layout");
   return "Done";
+}
+
+export async function personalize(data:unknown){
+ const u=await requireUser()
+ const parsed=preferences.pick({layouts:true,activeLayout:true,tour:true}).partial().safeParse(data)
+ if(!parsed.success)return false
+ await query(sql`update user_settings set preferences=preferences || ${JSON.stringify(parsed.data)}::jsonb where user_id=${u.id}`)
+ revalidatePath('/','layout')
+ return true
 }

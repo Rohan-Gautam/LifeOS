@@ -42,7 +42,8 @@ import { Sortable } from "./Sortable";
 import { Overview, Dial } from "./Overview";
 import { Focus } from "./Focus";
 const nav = ["Today", "Journey", "Tasks", "Habits", "Settings", ...tabs];
-type Props = {
+import {Capsule,Blocks,Customize,FocusMode,Remaining} from './Personal'
+type Props = {follow:number;
   modules?: Modules;
   page: number;
   library: Library;
@@ -61,7 +62,7 @@ type Props = {
 type Editor =
   "Task" | "Goal" | "Habit" | "Milestone" | "Close the day" | "Shortcuts";
 export default function Dashboard({
-  modules,
+  follow,modules,
   page,
   library,
   data: initial,
@@ -203,6 +204,10 @@ return()=>clearInterval(timer)
     }
   }
   function send(a: Action, undo?: Action) {
+if(user.preferences.audio&&!user.preferences.calm&&!quiet(String(hour).padStart(2,'0')+':00',user.preferences)&&['complete','log','mark'].includes(a.kind)){
+const ctx=new AudioContext(),osc=ctx.createOscillator(),gain=ctx.createGain()
+osc.frequency.value=660;gain.gain.value=.035;gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.14);osc.connect(gain).connect(ctx.destination);osc.onended=()=>void ctx.close();osc.start();osc.stop(ctx.currentTime+.16)
+}
     start(async () => {
       await save(a, undo);
     });
@@ -416,7 +421,9 @@ return()=>clearInterval(timer)
         send({ kind: "order", ids });
       }}
     >
-      {user.theme.background.mode === "scene" && (
+      <Capsule data={data} p={user.preferences} today={today} score={score} total={total} follow={follow} send={send}/>
+{[1,2,3].includes(page)&&<Remaining label={['','milestones','tasks','habits'][page]} total={[0,steps.length,tasks.length,habits.length][page]} left={[0,steps.filter(s=>!s.done).length,active.length,Math.max(0,habits.length-todayLogs.length)][page]} onClick={()=>show(page===1?'Goal':page===2?'Task':'Habit')}/>}
+{user.theme.background.mode === "scene" && (
         <div className="sky">
           <Scene scene={user.theme.background.scene} phase={phase} />
         </div>
@@ -424,7 +431,7 @@ return()=>clearInterval(timer)
 
       {page === 0 && (
         <>
-          <section className="glass hero">
+          <section className={"glass hero "+(user.preferences.breathing?"breathe":"")}>
             {user.preferences.scene && (
               <Scene
                 scene={user.theme.background.scene}
@@ -442,8 +449,7 @@ return()=>clearInterval(timer)
                 · {total} min focused
               </small>
               <h1>
-                Good{" "}
-                {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"},
+                {user.preferences.greeting==="Time of day"?"Good "+(hour<12?"morning":hour<17?"afternoon":"evening"):user.preferences.greeting},
                 <br />
                 <em>{user.name}.</em>
               </h1>
@@ -459,7 +465,7 @@ return()=>clearInterval(timer)
                 >
                   {day?.closed_at ? "Day closed" : "Close the day"}
                 </button>
-                <button onClick={() => reduce(!rough)}>
+                <FocusMode title={next.title} task={next.task||null} save={save} total={total} owner={user.id}/><button onClick={() => reduce(!rough)}>
                   {rough ? "Show all" : "Rough day?"}
                 </button>
               </div>
@@ -474,7 +480,7 @@ return()=>clearInterval(timer)
               </button>
             )}
           </section>
-          {!rough && (
+          <Blocks p={user.preferences} data={data}>{!rough && (
             <Overview data={data} total={total} today={today} go={go} />
           )}
           <div className="columns">
@@ -569,7 +575,7 @@ return()=>clearInterval(timer)
                 total={total}
               />
             </div>
-          )}
+          )}</Blocks>
         </>
       )}
       {page === 1 && (
@@ -735,7 +741,7 @@ return()=>clearInterval(timer)
             library={library}
             earned={steps.some((s) => s.done)}
           />
-          <Account user={user} />
+          <Customize p={user.preferences}/><Account user={user} />
         </>
       )}
       <dialog ref={dialog} className="glass">

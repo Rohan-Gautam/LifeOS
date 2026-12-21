@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { randomBytes } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
+import {getPreferences} from "@/lib/preferences"
 import { digest, requireUser } from "@/lib/auth";
 import { query, sql } from "@/lib/db";
 export async function login(data: FormData) {
@@ -43,7 +44,7 @@ export async function login(data: FormData) {
     maxAge,
     path: "/",
   });
-  redirect("/today");
+  const [settings]=await query(sql`select preferences from user_settings where user_id=${u.id}`);redirect("/"+getPreferences(settings.preferences).home);
 }
 export async function logout() {
   const jar = await cookies(),

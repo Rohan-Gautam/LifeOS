@@ -15,6 +15,7 @@ import {
 import { shift } from "@/lib/time";
 import type { Preferences } from "@/lib/preferences";
 import type { Data } from "@/lib/core";
+import {Remaining} from "./Personal"
 import { RecordEditor, prompts } from "./Records";
 type Props = { prefs: Preferences; page: number; today: string; core: Data };
 function Lane({
@@ -251,7 +252,8 @@ export default function Workspace({
           ][page]
         }
       </div>
-      <p role="status">{message}</p>
+      <Remaining label={['applications','topics','jars','opportunities','reflections'][page]} left={[Math.max(0,prefs.weeklyTarget-applied),topics.filter(t=>t.status!=='Mastered').length,jars.filter(j=>!j.target_paise||j.saved_paise<j.target_paise).length,clients.filter(c=>!['Delivered','Closed'].includes(c.stage)).length,reviews.some(r=>r.week_key===start)?0:1][page]} total={[prefs.weeklyTarget,topics.length,jars.length,clients.length,1][page]} onClick={()=>document.querySelector<HTMLButtonElement>('.modules>.between button')?.click()}/>
+<p role="status">{message}</p>
       {page === 0 && (
         <>
           <section className="glass">

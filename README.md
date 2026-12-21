@@ -67,3 +67,7 @@ The public/art manifest lists original WebP panoramas, compact versions and 25 p
 ### Public surface
 
 The public tour uses static demo examples. Settings → Edit public page is the only place to approve and publish the byline, bio and HTTPS profile link. A draft can be seeded with publicAuthor in seed.local.json. The default withholds unreviewed text. Disable the public page to redirect visitors to sign-in. SITE_URL sets the absolute social preview origin. Sign-in lasts one day or 30 days if Remember this device is enabled.
+
+### Personal workspace
+
+The capsule counts open priorities, unlogged habits and the remaining portion of a 50-minute daily focus goal. Focus mode isolates one suggestion and shares the active timer. Settings → Make LifeOS yours supports ten named layouts. Drag rows or use arrows, toggle visibility and half/full width, and save under a new name to duplicate. Small screens stack widgets. The walkthrough saves its current step. Completion sounds are opt-in and suppressed in calm mode or during quiet hours. Badges, greeting and initial destination live under Preferences.
