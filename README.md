@@ -27,11 +27,11 @@ npm run e2e
 npm start
 ```
 
-The browser test launches a production server on localhost port 3147 with an isolated SQLite file in .local. SQLite supports the test subset of the initial schema. Use Neon for production. Stop dev before building.
+The browser test launches a production server on localhost port 3147 with an isolated PGlite PostgreSQL database in .local. It applies the same Drizzle migrations and seed twice. Use Neon for production. Stop dev before building.
 
 ## Deployment
 
-Import the repository into Vercel as Next.js. Set DATABASE_URL and AUTH_SECRET in the deployment environment. Provision the schema and account once from a trusted machine using the setup commands. Keep seed credentials off Vercel. Use separate databases and secrets for previews. Leave LIFEOS_LOCAL and NEON_DOH unset on Vercel. Deploy over HTTPS. No deployment is performed by the setup scripts.
+Import the repository into Vercel as Next.js. Set DATABASE_URL and AUTH_SECRET in the deployment environment. Provision the schema and account once from a trusted machine using the setup commands. Keep seed credentials off Vercel. Use separate databases and secrets for previews. Leave TEST_DB and NEON_DOH unset on Vercel. Deploy over HTTPS. No deployment is performed by the setup scripts.
 
 ## Decisions
 

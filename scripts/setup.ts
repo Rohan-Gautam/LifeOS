@@ -1,18 +1,15 @@
-import {readFileSync,existsSync,mkdirSync} from 'node:fs'
+import {readFileSync,existsSync} from 'node:fs'
 import {migrate} from 'drizzle-orm/neon-http/migrator'
 import {hash} from '@node-rs/argon2'
-import {local,postgres,query,sqlite,sql} from '../src/lib/db'
+import {local,postgres,query,testDb,sql} from '../src/lib/db'
 import {presets} from '../src/lib/theme'
 import {z} from 'zod'
 async function run(){
 if(process.argv[2]==='migrate'){
  if(!local)return migrate(postgres(),{migrationsFolder:'drizzle'})
- mkdirSync('.local',{recursive:true})
- const db=await sqlite()
- for(const line of readFileSync('drizzle/0000_ancient_stardust.sql','utf8').split('--> statement-breakpoint')){
- if(!line.includes('ALTER TABLE'))db.exec(line.replace(/CREATE (TABLE|UNIQUE INDEX|INDEX)/,'CREATE $1 IF NOT EXISTS').replaceAll(' USING btree','').replaceAll('now()','CURRENT_TIMESTAMP'))
- }
- return
+ const {drizzle}=await import('drizzle-orm/pglite')
+ const {migrate:apply}=await import('drizzle-orm/pglite/migrator')
+ return apply(drizzle(testDb()),{migrationsFolder:'drizzle'})
 }
 const {OWNER_USERNAME:user,OWNER_PASSWORD:password,APP_TIMEZONE:tz='Asia/Kolkata'}=process.env
 if(!user||!password||password.length<12)throw Error('Missing owner settings')
@@ -30,6 +27,6 @@ for(const [i,title] of ['Engineering mathematics','Digital logic','Computer orga
 for(const [i,name] of seed.jars.entries())await query(sql`insert into money_goals(id,user_id,name,target_paise,saved_paise) values(${id+'jar'+i},${id},${name},0,0) on conflict do nothing`)
 if(process.env.SEED_DEMO!=='false')for(const [i,title] of ['Plan the week','Clear the inbox','Take a walk'].entries())await query(sql`insert into tasks(id,user_id,title,estimate_min) values(${id+'t'+i},${id},${title},${5+i*5}) on conflict do nothing`)
 }
-run().then(()=>console.log('Setup complete')).catch(e=>{console.error('Setup failed',e.name,e.code||e.cause?.code||'Check configuration');process.exitCode=1})
+run().finally(async()=>{if(local)await testDb().close()}).then(()=>console.log('Setup complete')).catch(e=>{console.error('Setup failed',e.name,e.code||e.cause?.code||'Check configuration');process.exitCode=1})
 
 
