@@ -734,7 +734,7 @@ osc.frequency.value=660;gain.gain.value=.035;gain.gain.exponentialRampToValueAtT
       )}
       {page === 4 && (
         <>
-          <h1>Settings</h1><Link className="badge" href="/settings/landing">Edit public page ↗</Link>
+          <h1>Settings</h1><Link className="badge" href="/settings/agent">Agent settings ↗</Link> <Link className="badge" href="/settings/landing">Edit public page ↗</Link>
           <ThemeStudio
             saved={user.theme}
             hour={hour}

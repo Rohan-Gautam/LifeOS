@@ -2,7 +2,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import {
-  Briefcase,
+  Brain,Briefcase,
   BookOpen,
   Wallet,
   Coffee,
@@ -27,9 +27,9 @@ export const paths = [
   "/study",
   "/finance",
   "/rdr",
-  "/review",
+  "/review","/memory",
 ];
-const nav = ["Today", "Journey", "Tasks", "Habits", "Settings", ...tabs],
+const nav = ["Today", "Journey", "Tasks", "Habits", "Settings", ...tabs,"Memory"],
   icons = [
     Sun,
     Route,
@@ -40,7 +40,7 @@ const nav = ["Today", "Journey", "Tasks", "Habits", "Settings", ...tabs],
     BookOpen,
     Wallet,
     Coffee,
-    CalendarDays,
+    CalendarDays,Brain,
   ];
 export default function Shell({ zone }: { zone: string }) {
   const router = useRouter(),
@@ -64,7 +64,7 @@ export default function Shell({ zone }: { zone: string }) {
         <span className="portrait"><Orbit color="var(--accent)" size={30} /></span> LifeOS
       </h2>
       <nav>
-        {[0, 1, 2, 3, 5, 6, 7, 8, 9, 4].map((i) => {
+        {[0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 4].map((i) => {
           const label = nav[i],
             Icon = icons[i];
           return (
@@ -80,6 +80,7 @@ export default function Shell({ zone }: { zone: string }) {
       </nav>
       <div id="capsule"/><Clock zone={zone} />
       <button
+        hidden={page===10||page<0}
         className="primary"
         onClick={() => window.dispatchEvent(new Event("capture"))}
       >

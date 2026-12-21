@@ -1,0 +1,1 @@
+export default function Loading(){return <section className="glass animate-pulse h-72" aria-busy>Loading memories…</section>}

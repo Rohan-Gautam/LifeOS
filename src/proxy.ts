@@ -22,6 +22,6 @@ export const config = {
     "/study",
     "/finance",
     "/rdr",
-    "/review",
+    "/review","/memory/:path*",
   ],
 };
