@@ -5,8 +5,15 @@ import '@fontsource-variable/fraunces'
 import '@fontsource-variable/sora'
 import '@fontsource-variable/plus-jakarta-sans'
 import './globals.css'
-import {themeCSS,presets} from '@/lib/theme'
+import {cookies} from 'next/headers'
+import {currentUser} from '@/lib/auth'
+import {themeCSS,presets,migrateTheme} from '@/lib/theme'
 export const metadata={title:'LifeOS · Your day',robots:{index:false,follow:false}}
-export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><body className="user-theme"><style>{themeCSS(presets[0])}</style>{children}</body></html>}
+export default async function Layout({children}:{children:React.ReactNode}){
+ const u=await currentUser()
+ const cached=(await cookies()).get('lifeos-theme')?.value
+ const theme=u?.theme||(cached==='light'?presets[2]:cached==='auto'?presets[5]:migrateTheme(cached))
+ return <html lang="en" data-motion={theme.motion.level}><head><style id="theme-vars">{themeCSS(theme)}</style></head><body className="user-theme">{children}</body></html>
+}
 
 import './finish.css'

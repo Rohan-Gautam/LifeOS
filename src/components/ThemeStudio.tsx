@@ -8,16 +8,34 @@ import {Scene} from './Scene'
 export type Library={id:string,config:ThemeConfig}[]
 export default function ThemeStudio({saved,library,earned,hour}:{saved:ThemeConfig,library:Library,earned:boolean,hour:number}){
 const [theme,set]=useState(saved),[history,record]=useState<ThemeConfig[]>([]),[future,redo]=useState<ThemeConfig[]>([]),[message,say]=useState(''),[raw,json]=useState(''),[rules,css]=useState(saved.custom||''),[pending,start]=useTransition(),[replay,play]=useState(0)
+const [retry,attempt]=useState(0)
+const [failed,error]=useState(false)
 const dirty=JSON.stringify(theme)!==JSON.stringify(saved)
 const {glass:g,background:b,colors:c,motion:m}=theme
 const {effective}=variables(theme)
 useEffect(()=>{
 if(!dirty)return
+let active=true
+const timer=setTimeout(async()=>{
+try{
+if(!await saveTheme(theme))throw Error()
+if(active){error(false);say('Saved ✓')}
+}catch{if(active)error(true)}
+},failed?3000:600)
 function guard(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=true}
 window.addEventListener('beforeunload',guard)
-return()=>window.removeEventListener('beforeunload',guard)
-},[dirty])
-function display(t:ThemeConfig){set(t);css(t.custom||'');applyTheme(t);say('')}
+return()=>{active=false;clearTimeout(timer);window.removeEventListener('beforeunload',guard)}
+},[dirty,theme,retry,failed])
+useEffect(()=>{
+try{localStorage.setItem('lifeos-theme',JSON.stringify(theme))}catch{}
+applyTheme(theme)
+},[theme,saved])
+useEffect(()=>{
+if(!failed)return
+const t=setInterval(()=>attempt(v=>v+1),5000)
+return()=>clearInterval(t)
+},[failed])
+function display(t:ThemeConfig){error(false);set(t);css(t.custom||'');applyTheme(t);say('')}
 function change(t:ThemeConfig){record([...history.slice(-29),theme]);redo([]);display(t)}
 function patch(path:string,value:unknown){
 const next=structuredClone(theme)
@@ -85,10 +103,10 @@ try{const dataUrl=await wallpaper(f);change({...theme,background:{...b,mode:'ima
 <label>Import JSON<input type="file" accept=".json" onChange={async e=>{const f=e.target.files?.[0];if(f&&f.size<=1000000)read(await f.text());else say('File exceeds 1 MB.')}}/></label>
 <button onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(theme,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='my.lifeos-theme.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>Export JSON</button>
 </div>
-<aside><div className="glass preview"><div className="between"><h2>Live preview</h2><small>{dirty?'Unsaved':'Current theme'}</small></div>
+<aside><div className="glass preview"><div className="between"><h2>Live preview</h2><small><span aria-live="polite">{dirty?(failed?"Couldn't save, retrying":"Saving…"):'Saved ✓'}</span>{dirty&&failed&&<button onClick={()=>error(false)}>Retry</button>}</small></div>
 <div className="hero"><Scene phase={b.scene.followTimeOfDay?hour<11?0:hour<16?1:hour<20?2:3:2} scene={b.scene}/><div className="intro"><h2>Today</h2><button key={replay} className={'primary '+(m.celebrations?'pop':'')}>✓ Priority complete {earned&&m.particles?'✦ ✦':''}</button></div></div>
 <div className="lab">{[0,1,2].map(i=><span key={i} style={{background:'color-mix(in srgb,var(--tint) '+Math.min(100,100*(effective.opacity+i*g.level2Boost))+'%,transparent)'}}>L{i+1}</span>)}</div>
 <p aria-live="polite">{effective.ratio.toFixed(2)}:1 · {Math.round(g.opacity*100)}% → {Math.round(effective.opacity*100)}% {effective.opacity>g.opacity?'adjusted for readability':effective.ratio<4.5?'Low contrast':''}</p>
-<div className="row"><button className="primary" disabled={pending} onClick={()=>persist('apply')}>Save theme</button><button onClick={()=>change(saved)}>Revert</button></div>
+<div className="row"><button className="primary" disabled={pending} onClick={()=>persist('apply')}>Save theme</button><button onClick={()=>change(saved)}>Revert to last saved</button><button onClick={()=>change(presets.find(p=>p.name===theme.name)||presets[0])}>Reset to preset</button></div>
 <div role="status">{message}</div></div></aside></section>
 }
