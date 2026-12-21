@@ -7,7 +7,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import { cookies } from "next/headers";
 import { currentUser } from "@/lib/auth";
-import { themeCSS, presets, migrateTheme } from "@/lib/theme";
+import { scheduled, themeCSS, presets, migrateTheme } from "@/lib/theme";
 export const metadata = {
   title: "LifeOS · Your day",
   robots: { index: false, follow: false },
@@ -29,7 +29,7 @@ export default async function Layout({
   return (
     <html lang="en" data-motion={theme.motion.level}>
       <head>
-        <style id="theme-vars">{themeCSS(theme)}</style>
+        <style id="theme-vars">{themeCSS(u?scheduled(theme,u.timezone):theme)}</style>
       </head>
       <body className="user-theme"><Material/>{children}</body>
     </html>

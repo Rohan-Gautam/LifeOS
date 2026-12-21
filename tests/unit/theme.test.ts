@@ -7,7 +7,7 @@ test("WCAG extremes and strict floors", () => {
   expect(
     guard("#000000", 0.1, "#ffffff", "#ffffff", "strict").opacity,
   ).toBeGreaterThan(0.1);
-  for (const p of presets) {
+  expect(new Set(presets.map(p=>p.name)).size).toBe(44); for (const p of presets) {
     const g = variables(p).effective;
     expect(g.opacity).toBeGreaterThanOrEqual(p.glass.opacity);
     expect(g.ratio).toBeGreaterThanOrEqual(4.5);

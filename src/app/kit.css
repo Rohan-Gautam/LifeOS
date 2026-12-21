@@ -241,3 +241,4 @@
 .kit summary {
   min-height: 44px;
 }
+.gallery{max-height:420px;overflow:auto}.sample{position:relative}.sample button:first-child{width:100%;padding:10px;font-size:.84rem}.sample button:last-child{position:absolute;top:10px;right:10px;background:var(--tint);color:var(--ink);padding:8px;min-width:40px}.sample button[aria-pressed=true]{color:var(--warning)}

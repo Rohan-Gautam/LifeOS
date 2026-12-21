@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { guard, ink, blend } from "./contrast";
+import {collections} from "./collections"
+import { palette, guard, ink, blend } from "./contrast";
 const hex = z.string().regex(/^#[a-fA-F0-9]{6}$/),
   n = (max = 1, min = 0) => z.number().min(min).max(max),
   bool = z.boolean();
@@ -23,7 +24,9 @@ material:z.enum(materials).default('Liquid Glass'),
 lighting:z.enum(['Fixed','Clock','Pointer']).default('Fixed'),
 quality:z.enum(['Auto','Lite','Full']).default('Auto'),
 lightAngle:n(360).default(130),
-  custom: custom.optional(),
+  favourites:z.array(z.string().max(48)).max(44).default([]),
+schedule:z.array(z.object({hour:z.number().int().min(0).max(23),name:z.string().max(48)})).max(12).default([]),
+custom: custom.optional(),
   version: z.literal(1),
   name: z.string().trim().min(1).max(48),
   mode: z.enum(["light", "dark", "auto"]),
@@ -258,6 +261,37 @@ export const presets = specs.map(
     });
   },
 );
+for(const [i,collection] of collections.entries()){
+for(const [j,[name,a,base,glow]] of collection.themes.entries()){
+if(!a)continue
+const light=['Cloud Nine','Spring Bloom','Winter Frost','High Contrast Light'].includes(name)||i===5
+const p=structuredClone(presets[light?2:0]),minimal=i===6||i===8||base===glow
+p.name=name
+p.material=materials[[2,1,0,2,5,3,4,0,5][i]]
+p.colors={...p.colors,...palette('#'+a)}
+p.colors.areaColors={...p.colors.areaColors,career:p.colors.accent,education:p.colors.accent2,exam:p.colors.accent3}
+p.surfaces.base='#'+base
+p.glass.tint='#'+base
+p.glass.glowColor=p.colors.accent
+p.glass.glow=minimal?0:.08+j*.04
+p.glass.radius=minimal?14:18+j*3
+p.glass.enabled=!minimal
+p.background.stops=['#'+base,'#'+glow,blend('#'+a,'#'+base,.35)]
+p.background.mode=minimal?'solid':i%2?'mesh':'aurora'
+p.background.scene.variant=(['dusk','forest','ocean','city','dusk','dawn','minimal','dawn','minimal'] as const)[i]
+p.background.animSpeed=minimal?0:.5+j*.18
+if(minimal)p.motion.level='off'
+p.accessibility.highContrast=name.startsWith('High Contrast')
+p.accessibility.dyslexiaFont=name==='Dyslexia-Friendly'
+if(name==='Auto Day Cycle')p.schedule=[{hour:6,name:'Daylight Pastel'},{hour:17,name:'Dusk Violet'},{hour:22,name:'Low-Blue Night'}]
+presets.push(schema.parse(p))
+}}
+export function scheduled(t:ThemeConfig,zone:string,now=new Date()){
+const h=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',timeZone:zone}).format(now))
+const slots=[...t.schedule].sort((a,b)=>a.hour-b.hour)
+const slot=slots.filter(s=>s.hour<=h).at(-1)||slots.at(-1)
+return presets.find(p=>p.name===slot?.name)||t
+}
 export function migrateTheme(raw: unknown) {
   let obj;
   try {

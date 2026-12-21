@@ -30,6 +30,7 @@ import { type Data, type Task, parseTask, streak, suggest } from "@/lib/core";
 import { dayKey, shift } from "@/lib/time";
 import type { ThemeConfig } from "@/lib/theme";
 import ThemeStudio, { type Library } from "./ThemeStudio";
+import {scheduled,applyTheme} from "@/lib/theme"
 import { useRouter } from "next/navigation";
 import { paths } from "./Shell";
 import { quiet, type Preferences } from "@/lib/preferences";
@@ -68,6 +69,13 @@ export default function Dashboard({
   hour,
 }: Props) {
   const router = useRouter();
+useEffect(()=>{
+if(page===4)return
+const sync=()=>applyTheme(scheduled(user.theme,user.timezone))
+sync()
+const timer=setInterval(sync,60000)
+return()=>clearInterval(timer)
+},[page,user.theme,user.timezone])
   const [data, optimistic] = useOptimistic(initial, previewData);
   const [filter, view] = useState("Inbox"),
     [editor, open] = useState<Editor>("Task"),

@@ -9,8 +9,9 @@ import {
   type ThemeConfig,
 } from "@/lib/theme";
 import { palette, lch, color, ink, contrastRatio } from "@/lib/contrast";
-import { wallpaper } from "@/lib/wallpaper";
+import { wallpaper,extractPalette } from "@/lib/wallpaper";
 import { saveTheme } from "@/app/theme-actions";
+import Gallery from "./Gallery"
 import { Scene } from "./Scene";
 export type Library = { id: string; config: ThemeConfig }[];
 export default function ThemeStudio({
@@ -297,21 +298,7 @@ export default function ThemeStudio({
         </div>
         <details open>
           <summary>Presets & library</summary>
-          <div className="gallery">
-            {presets.map((p) => (
-              <button key={p.name} onClick={() => change(p)}>
-                <span
-                  style={{
-                    background:
-                      "linear-gradient(115deg," +
-                      p.background.stops.concat(p.colors.accent).join(",") +
-                      ")",
-                  }}
-                />
-                {p.name}
-              </button>
-            ))}
-          </div>
+          <Gallery theme={theme} change={change}/>
           <button disabled={pending} onClick={() => persist("copy")}>
             Save as new theme
           </button>
@@ -415,7 +402,8 @@ export default function ThemeStudio({
               }}
             />
           </label>
-          {b.image && (
+          {b.image&&<button onClick={async()=>{const [accent,accent2,accent3]=await extractPalette(b.image!.dataUrl);change({...theme,colors:{...c,...palette(accent),accent2,accent3},glass:{...g,contrastGuard:"strict"}})}}>Create theme from image</button>}
+{b.image && (
             <>
               {slider("background.image.blur", 40, 0, 1)}
               {slider("background.image.dim", 0.9)}
