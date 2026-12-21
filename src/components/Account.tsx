@@ -1,12 +1,13 @@
 'use client'
+import {useRouter} from 'next/navigation'
 import {useState} from 'react'
 import {logout,changePassword} from '@/app/auth'
 import {updateProfile,exportData,restoreData} from '@/app/settings/actions'
 import type {Preferences} from '@/lib/preferences'
 export function Account({user}:{user:{username:string,name:string,timezone:string,preferences:Preferences}}){
-const p=user.preferences
+const router=useRouter(),p=user.preferences
 const [feedback,say]=useState(''),[busy,set]=useState(false)
-async function run(action:()=>Promise<string>){set(true);say('');try{const status=await action();if(status==='Done')location.reload();else say(status)}catch{say('Unable to complete. Try again.')}finally{set(false)}}
+async function run(action:()=>Promise<string>){set(true);say('');try{const status=await action();if(status==='Done')router.push('/today');else say(status)}catch{say('Unable to complete. Try again.')}finally{set(false)}}
 return <><details className="glass"><summary>Account</summary>
 <form action={logout}><button>Sign out</button></form>
 <form action={changePassword}><label>Current password<input type="password" autoComplete="current-password" name="current" required/></label><label>New password · 12+ characters<input type="password" autoComplete="new-password" name="new" minLength={12} maxLength={256} required/></label><button>Change password</button></form></details>

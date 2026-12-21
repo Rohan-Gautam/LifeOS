@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test'
 test('owner session',async({page})=>{ test.setTimeout(60000)
- await page.goto('/')
+ await page.goto('/today')
  await expect(page).toHaveURL(/login/)
  await page.getByLabel('Username').fill(process.env.OWNER_USERNAME!)
  await page.getByLabel('Password').fill(process.env.OWNER_PASSWORD!)

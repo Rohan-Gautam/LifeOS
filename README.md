@@ -36,10 +36,14 @@ Import the repository into Vercel as Next.js. Set DATABASE_URL and AUTH_SECRET i
 ## Decisions
 
 - Use the Neon HTTPS driver with Drizzle. The local resolver refused Neon lookups during setup. NEON_DOH=true opts into Google DNS over HTTPS for Neon hostnames, retaining normal TLS hostname validation. Only the public hostname is sent to DNS.
-- The app uses a single dashboard and server actions. Owner records come from a signed-in session. Session IDs are random, stored as HMAC digests, and expire after 14 days. The sign-in counter uses the proxy's real IP header and username. Configure a trusted proxy that overwrites that header.
+- Each shipped module has its own route beneath a shared planner layout. Server actions refresh owner data. React request caching deduplicates session reads, and the router prefetches destinations. The database client is reused per runtime in Singapore (sin1). Owner records come from a signed-in session. Session IDs are random, stored as HMAC digests, and expire after 14 days. The sign-in counter uses the proxy's real IP header and username. Configure a trusted proxy that overwrites that header.
 - Dates on task forms are calendar days. Check-ins use the owner's timezone. Starter dates are editable planning estimates. A freeze bridges a streak without adding a completion. Two freezes per habit per calendar month are available.
 - The day ring weights priorities at 50%, habits at 30% and up to 50 focus minutes at 20%. The timer stores its end time in this browser until the owner records a flower. Reload to resume. The calendar rolls over at local midnight.
 - Git checkpoints cover code only. Reverting code leaves the database intact. Back up data separately before operational changes.
+
+- Theme edits are previewed immediately and saved after 600 ms. The signed-in server layout reads PostgreSQL before rendering. The public cookie excludes images and custom CSS. The local browser cache is advisory. A failed save stays visible for retries. The earlier refresh issue came from updating the preview without calling the save action.
+- Planner backups contain personal data and must be stored privately. Restore accepts only an unmodified signed export from this owner under the same AUTH_SECRET, up to 8 MB. Export before changing the secret. Passwords and sessions are excluded.
+- Run Playwright only against the test server that its config starts. TEST_DB is reserved for PGlite. Test data never uses seed.local.json. The test server uses a deliberately invalid Neon URL as a second safeguard.
 
 ## Shortcuts
 

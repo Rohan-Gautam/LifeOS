@@ -21,7 +21,7 @@ export async function login(data:FormData){
  const token=randomBytes(32).toString('hex'),maxAge=86400*14
  await query(sql`insert into sessions(id,user_id,expires_at) values(${digest(token)},${u.id},${new Date(now+maxAge*1000).toISOString()})`)
  ;(await cookies()).set('life',token,{httpOnly:true,secure:true,sameSite:'lax',maxAge,path:'/'})
- redirect('/')
+ redirect('/today')
 }
 export async function logout(){
  const jar=await cookies(),u=await requireUser()

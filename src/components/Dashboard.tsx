@@ -1,27 +1,31 @@
 'use client'
-import {useCallback,useEffect,useRef,useState,useTransition} from 'react'
+import {preview as previewData} from '@/lib/optimistic'
+import {useOptimistic,useCallback,useEffect,useRef,useState,useTransition} from 'react'
 import dynamic from 'next/dynamic'
 import {tabs} from '@/lib/modules'
 const Workspace=dynamic(()=>import('./Modules'),{loading:()=> <section className="glass">Loading…</section>})
-import {Briefcase,BookOpen,Wallet,Coffee,CalendarDays,Orbit,Sun,Route,ListChecks,Sprout,Settings,Plus,Check,Star,ChevronUp,Pencil,Sparkles,ArrowRight,Flame} from 'lucide-react'
+import {Plus,Check,Star,ChevronUp,Pencil,Sparkles,ArrowRight,Flame,Sprout} from 'lucide-react'
 import {mutate,type Action} from '@/app/actions'
 import {type Data,type Task,parseTask,streak,suggest} from '@/lib/core'
 import {dayKey,shift} from '@/lib/time'
 import type {ThemeConfig} from '@/lib/theme'
 import ThemeStudio,{type Library} from './ThemeStudio'
-import {applyTheme} from '@/lib/theme'
+import {useRouter} from 'next/navigation'
+import {paths} from './Shell'
 import {quiet,type Preferences} from '@/lib/preferences'
 import {Account} from './Account'
 import {Scene} from './Scene'
 import {DndContext,closestCenter} from '@dnd-kit/core'
 import {Sortable} from './Sortable'
-import {Overview,Dial,Clock} from './Overview'
+import {Overview,Dial} from './Overview'
 import {Focus} from './Focus'
-const nav=['Today','Journey','Tasks','Habits','Settings',...tabs],icons=[Sun,Route,ListChecks,Sprout,Settings,Briefcase,BookOpen,Wallet,Coffee,CalendarDays]
-type Props={settings:boolean,library:Library,data:Data,user:{preferences:Preferences,username:string,id:string,name:string,timezone:string,theme:ThemeConfig},today:string,hour:number}
+const nav=['Today','Journey','Tasks','Habits','Settings',...tabs]
+type Props={page:number,library:Library,data:Data,user:{preferences:Preferences,username:string,id:string,name:string,timezone:string,theme:ThemeConfig},today:string,hour:number}
 type Editor='Task'|'Goal'|'Habit'|'Milestone'|'Close the day'|'Shortcuts'
-export default function Dashboard({settings,library,data,user,today,hour}:Props){
-const [page,navigate]=useState(settings?4:0),[filter,view]=useState('Inbox'),[editor,open]=useState<Editor>('Task'),[edit,select]=useState(''),[goal,link]=useState(''),[rough,reduce]=useState(false),[phase,preview]=useState(hour<11?0:hour<16?1:hour<20?2:3),[snoozed,snooze]=useState(false)
+export default function Dashboard({page,library,data:initial,user,today,hour}:Props){
+const router=useRouter()
+const [data,optimistic]=useOptimistic(initial,previewData)
+const [filter,view]=useState('Inbox'),[editor,open]=useState<Editor>('Task'),[edit,select]=useState(''),[goal,link]=useState(''),[rough,reduce]=useState(false),[phase,preview]=useState(hour<11?0:hour<16?1:hour<20?2:3),[snoozed,snooze]=useState(false)
 const [toast,notify]=useState<{msg:string,undo?:Action}>(),[pending,start]=useTransition(),dialog=useRef<HTMLDialogElement>(null)
 const {tasks,habits,logs,goals,steps,days,sessions}=data
 const top=tasks.filter(t=>t.top===today),active=tasks.filter(t=>t.status!=='done'),wins=top.filter(t=>t.status==='done').length
@@ -32,11 +36,11 @@ const current=tasks.find(t=>t.id===edit),habit=habits.find(h=>h.id===edit),targe
 const go=useCallback((i:number)=>{
 if(page===4&&i!==4){
 if(document.querySelector('.studio[data-dirty=true]')&&!confirm('Discard theme changes?'))return
-applyTheme(user.theme)
+
 }
-navigate(i)
+router.push(paths[i])
 window.scrollTo(0,0)
-},[page,user.theme])
+},[page,router])
 function show(kind:Editor,id='',goal=''){open(kind);select(id);link(goal);dialog.current?.showModal()}
 useEffect(()=>{
 const theme=user.theme
@@ -63,9 +67,11 @@ else if(prefix&&'tjahs'.includes(k))go('tjahs'.indexOf(k))
 prefix=k==='g'
 }
 const timer=setInterval(()=>{if(dayKey(new Date(),user.timezone)!==today)location.reload()},60000)
-window.addEventListener('keydown',keys);return()=>{clearInterval(timer);window.removeEventListener('keydown',keys)}
+const capture=()=>show('Task')
+window.addEventListener('capture',capture);window.addEventListener('keydown',keys);return()=>{window.removeEventListener('capture',capture);clearInterval(timer);window.removeEventListener('keydown',keys)}
 },[user.timezone,today,go])
 async function save(a:Action,undo?:Action){
+if(a.kind!=='focus')optimistic({a,today,id:crypto.randomUUID()})
 try{const error=await mutate(a);if(error){notify({msg:error});return false}
 notify({msg:a.kind==='day'&&a.close?'Day closed. Rest well.':'Saved',undo});return true
 }catch{notify({msg:'Could not save. Check connection and retry.'});return false}
@@ -109,7 +115,7 @@ ids.splice(to,0,...ids.splice(from,1))
 send({kind:'order',ids})
 }}>
 {user.theme.background.mode==='scene'&&<div className="sky"><Scene scene={user.theme.background.scene} phase={phase}/></div>}
-<header><h2><Orbit color="var(--accent)" size={30}/> LifeOS</h2><nav>{[0,1,2,3,5,6,7,8,9,4].map(i=>{const label=nav[i],Icon=icons[i];return <button key={label} aria-current={page===i?'page':undefined} onClick={()=>go(i)}><Icon size={18}/> {label}</button>})}</nav><Clock zone={user.timezone}/><button className="primary" onClick={()=>show('Task')}><Plus size={18}/> Capture</button></header>
+
 {page===0&&<>
 <section className="glass hero">{user.preferences.scene&&<Scene scene={user.theme.background.scene} phase={user.theme.background.scene.followTimeOfDay?phase:2}/>}<div className="intro"><small>{new Date(today).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})} · {total} min focused</small>
 <h1>Good {hour<12?'morning':hour<17?'afternoon':'evening'},<br/><em>{user.name}.</em></h1><p>{rough?'One small step is enough.':wins+' of '+top.length+' priorities complete'}</p>
