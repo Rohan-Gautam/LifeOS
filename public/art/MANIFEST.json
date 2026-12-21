@@ -346,5 +346,41 @@
     "source": "Original parametric quadratic silk folds 24",
     "theme": "Spectrum",
     "licence": "original"
+  },
+  {
+    "file": "avatar-orbit.svg",
+    "source": "Original geometric path",
+    "licence": "original",
+    "theme": "All"
+  },
+  {
+    "file": "avatar-sprout.svg",
+    "source": "Original geometric path",
+    "licence": "original",
+    "theme": "All"
+  },
+  {
+    "file": "badge-focus.svg",
+    "source": "Original geometric path",
+    "licence": "original",
+    "theme": "All"
+  },
+  {
+    "file": "badge-milestone.svg",
+    "source": "Original geometric path",
+    "licence": "original",
+    "theme": "All"
+  },
+  {
+    "file": "empty-journal.svg",
+    "source": "Original geometric path",
+    "licence": "original",
+    "theme": "All"
+  },
+  {
+    "file": "empty-tasks.svg",
+    "source": "Original geometric path",
+    "licence": "original",
+    "theme": "All"
   }
 ]

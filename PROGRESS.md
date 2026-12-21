@@ -15,3 +15,4 @@ D account preferences and signed backup restore passed production smoke. Phase 2
 M2 shipped Radix field kit and protected /settings/kit. Build, typecheck, lint, 7 unit tests and 3 browser flows passed. Existing semantic controls share styling. Not every combination of control states is shown. Next M3 materials.
 M3 material controls, caps, sheen, keycaps, LEDs and trace passed functional gates (7 unit, 4 browser). Headless Today trace 23 rAF/s, below target. Profile again in M9. Next M4 gallery.
 M4 all 44 presets, local palette extraction and scheduling. Build, lint, typecheck, 7 unit and 4 browser tests passed. Next M5 original artwork and storage.
+M5 delivered responsive WebP art, manifest and private image storage. Neon migration applied. 7 unit and 5 browser tests, lint, build and types passed. Blob production access needs owner configuration. Next M6 landing and login.
