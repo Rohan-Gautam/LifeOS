@@ -26,7 +26,7 @@ quality:z.enum(['Auto','Lite','Full']).default('Auto'),
 lightAngle:n(360).default(130),
   favourites:z.array(z.string().max(48)).max(44).default([]),
 schedule:z.array(z.object({hour:z.number().int().min(0).max(23),name:z.string().max(48)})).max(12).default([]),
-custom: custom.optional(),
+avatar:z.string().regex(/^\/assets\/[a-f0-9-]{36}$/).optional(),custom: custom.optional(),
   version: z.literal(1),
   name: z.string().trim().min(1).max(48),
   mode: z.enum(["light", "dark", "auto"]),
@@ -64,7 +64,8 @@ custom: custom.optional(),
         dataUrl: z
           .string()
           .max(820000)
-          .regex(/^data:image\/webp;base64,[a-zA-Z0-9+/]+=*$/),
+          .regex(/^(?:data:image\/webp;base64,[a-zA-Z0-9+/]+=*|\/assets\/[a-f0-9-]{36}|\/art\/silk[0-9]{1,2}\.webp)$/),
+        focalX:n(100).default(50),focalY:n(100).default(50),
         blur: n(40),
         dim: n(0.9),
         fit: z.enum(["cover", "contain"]),
@@ -359,7 +360,14 @@ export function variables(t: ThemeConfig, light = t.mode === "light") {
             s +
             ")";
   const index=materials.indexOf(t.material)
+const collection=collections.findIndex(c=>c.themes.some(([n])=>n===t.name))
+const variation=collections[collection]?.themes.findIndex(([n])=>n===t.name)||0
+const scene=collection<0||t.name==='Dusk Violet'?null:Math.min(7,collection)*2+variation%2
 const vars: Record<string, string | number> = {
+panorama:scene===null?'url(/art/alpine.webp)':'url(/art/scene'+scene+'.webp)',
+mobile:scene===null?'url(/art/alpine.webp)':'url(/art/small'+scene+'.webp)',
+avatar:t.avatar?'url('+t.avatar+')':'none',
+focal:(b.image?.focalX??50)+'% '+(b.image?.focalY??50)+'%',
 shine:solid?0:[1,.6,1.55,.5,.85,.25][index],
 finish:solid?'none':['linear-gradient(150deg,transparent, rgb(255 255 255/.025))','repeating-radial-gradient(rgb(255 255 255/.045),transparent 3px)','linear-gradient(55deg,transparent 48%,rgb(255 255 255/.075) 52%,transparent 65%)','linear-gradient(145deg,rgb(255 255 255/.12),rgb(0 0 0/.1))','repeating-linear-gradient(0deg,rgb(255 255 255/.05) 0 1px,transparent 1px 3px)','repeating-linear-gradient(90deg,rgb(245 204 150/.08) 0 2px,transparent 2px 5px)'][index],
 lighting:t.lighting,quality:t.quality,direction:t.lightAngle+'deg',

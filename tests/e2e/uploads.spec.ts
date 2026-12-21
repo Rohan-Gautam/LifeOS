@@ -1,0 +1,21 @@
+import {test,expect} from '@playwright/test'
+test('private wallpaper survives reload and rejects anonymous access',async({page,browser})=>{
+await page.goto('/login')
+await page.getByLabel('Username').fill(process.env.OWNER_USERNAME!)
+await page.getByLabel('Password',{exact:true}).fill(process.env.OWNER_PASSWORD!)
+await page.getByText('Sign in').click()
+await page.waitForURL('**/today')
+await page.goto('/settings/theme')
+await page.getByText('Background',{exact:true}).click()
+await page.getByLabel('Wallpaper',{exact:true}).setInputFiles('public/art/silk1.webp')
+await expect(page.locator('#theme-vars')).toHaveCount(1)
+await expect.poll(()=>page.locator('#theme-vars').textContent()).toContain('/assets/')
+await expect(page.locator('.studio')).toHaveAttribute('data-dirty','false')
+await page.reload()
+const css=await page.locator('#theme-vars').textContent()
+const path=css!.match(/\/assets\/[a-f0-9-]+/)![0]
+expect((await page.request.get(path)).status()).toBe(200)
+const anonymous=await browser.newContext()
+expect((await anonymous.request.get(new URL(path,page.url()).href)).status()).toBe(404)
+await anonymous.close()
+})

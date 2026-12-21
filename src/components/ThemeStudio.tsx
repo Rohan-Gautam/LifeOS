@@ -11,6 +11,7 @@ import {
 import { palette, lch, color, ink, contrastRatio } from "@/lib/contrast";
 import { wallpaper,extractPalette } from "@/lib/wallpaper";
 import { saveTheme } from "@/app/theme-actions";
+import {libraryImages,uploadImage} from '@/app/assets/actions'
 import Gallery from "./Gallery"
 import { Scene } from "./Scene";
 export type Library = { id: string; config: ThemeConfig }[];
@@ -33,9 +34,14 @@ export default function ThemeStudio({
     [rules, css] = useState(saved.custom || ""),
     [pending, start] = useTransition(),
     [replay, play] = useState(0);
-  const [retry, attempt] = useState(0);
+  const [files,images]=useState<{id:string,kind:string}[]>([])
+function applyFile(dataUrl:string,kind:string){
+if(kind==='avatar')change({...theme,avatar:dataUrl})
+else change({...theme,background:{...theme.background,mode:'image',image:{dataUrl,blur:0,dim:.25,fit:'cover',parallax:false,focalX:50,focalY:50}}})
+}
+const [retry, attempt] = useState(0);
   const [failed, error] = useState(false);
-  const dirty = JSON.stringify(theme) !== JSON.stringify(saved);
+  const canonical=schema.safeParse(theme); const dirty = !canonical.success || JSON.stringify(canonical.data) !== JSON.stringify(saved);
   const { glass: g, background: b, colors: c, motion: m } = theme;
   const { effective } = variables(theme);
   useEffect(() => {
@@ -332,6 +338,10 @@ export default function ThemeStudio({
         </details>
         <details>
           <summary>Background</summary>
+<details><summary>Wallpaper library</summary><button onClick={async()=>{try{images(await libraryImages())}catch{say("Unable to load library")}}}>Load my uploads</button>
+<label>Upload avatar<input type="file" accept="image/png,image/jpeg,image/webp" onChange={async e=>{const file=e.target.files?.[0];if(file)try{applyFile(await uploadImage(await wallpaper(file),'avatar'),'avatar')}catch{say("Avatar upload failed")}}}/></label>
+<div className="gallery">{files.map((f,i)=><button key={f.id} style={{background:'url(/assets/'+f.id+') center/cover'}} aria-label={f.kind+' '+i} onClick={()=>applyFile('/assets/'+f.id,f.kind)}/>)}
+{Array.from({length:25},(_,i)=><button key={i} style={{background:'url(/art/silk'+i+'.webp) center/cover'}} aria-label={'Silk '+(i+1)} onClick={()=>applyFile('/art/silk'+i+'.webp','wallpaper')}/>)}</div></details>
           {choice(
             "background.mode",
             ["mesh", "aurora", "solid", "linear", "scene", "image"],
@@ -381,14 +391,14 @@ export default function ThemeStudio({
                 const f = e.target.files?.[0];
                 if (!f) return;
                 try {
-                  const dataUrl = await wallpaper(f);
+                  const dataUrl = await uploadImage(await wallpaper(f),'wallpaper');
                   change({
                     ...theme,
                     background: {
                       ...b,
                       mode: "image",
                       image: {
-                        dataUrl,
+                        dataUrl,focalX:50,focalY:50,
                         blur: 0,
                         dim: 0.25,
                         fit: "cover",
@@ -405,7 +415,8 @@ export default function ThemeStudio({
           {b.image&&<button onClick={async()=>{const [accent,accent2,accent3]=await extractPalette(b.image!.dataUrl);change({...theme,colors:{...c,...palette(accent),accent2,accent3},glass:{...g,contrastGuard:"strict"}})}}>Create theme from image</button>}
 {b.image && (
             <>
-              {slider("background.image.blur", 40, 0, 1)}
+              {slider("background.image.focalX",100,0,1)}{slider("background.image.focalY",100,0,1)}
+{slider("background.image.blur", 40, 0, 1)}
               {slider("background.image.dim", 0.9)}
               {choice("background.image.fit", ["cover", "contain"])}
               {toggle("background.image.parallax")}

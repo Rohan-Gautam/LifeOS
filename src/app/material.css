@@ -9,3 +9,6 @@ progress{appearance:none;height:12px;border-radius:12px;overflow:hidden}progress
 @media(prefers-reduced-motion:reduce){.metric:after{display:none}}
 @media(prefers-contrast:more),(prefers-reduced-transparency:reduce){.glass:not(.hero){background:var(--tint)!important;backdrop-filter:none}}
 html[data-light=Clock] .glass{--light-angle:var(--clock-angle)}html[data-light=Pointer] .glass{--light-angle:var(--pointer-angle,var(--direction))}
+body:before{background-position:var(--focal),center,center}.landscape{background-image:var(--panorama)}.portrait{display:inline-grid;position:relative;vertical-align:middle}.portrait:after{content:"";position:absolute;inset:-2px;background:var(--avatar) center/cover;border-radius:50%}
+.modules>.between{background:linear-gradient(90deg,var(--tint),transparent),var(--panorama) center/cover;border-radius:var(--radius);padding:var(--space)}
+@media(max-width:650px){.landscape{background-image:var(--mobile)}}

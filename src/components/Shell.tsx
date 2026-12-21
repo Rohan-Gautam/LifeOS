@@ -61,7 +61,7 @@ export default function Shell({ zone }: { zone: string }) {
   return (
     <header>
       <h2>
-        <Orbit color="var(--accent)" size={30} /> LifeOS
+        <span className="portrait"><Orbit color="var(--accent)" size={30} /></span> LifeOS
       </h2>
       <nav>
         {[0, 1, 2, 3, 5, 6, 7, 8, 9, 4].map((i) => {

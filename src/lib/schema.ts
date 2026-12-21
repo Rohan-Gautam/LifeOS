@@ -1,5 +1,5 @@
 import {
-  pgTable,
+  pgTable,pgSchema,
   text,
   integer,
   date,
@@ -248,3 +248,6 @@ export const activity = pgTable(
   },
   (t) => [index("activity_owner").on(t.user_id, t.at)],
 );
+
+export const core=pgSchema('core')
+export const assets=core.table('assets',{...base(),kind:text().notNull(),storage_url:text().notNull(),mime:text().notNull(),bytes:integer().notNull(),sha256:text().notNull(),width:integer().notNull(),height:integer().notNull(),alt:text().notNull()},t=>[index('asset_owner').on(t.user_id,t.kind,t.created_at)])

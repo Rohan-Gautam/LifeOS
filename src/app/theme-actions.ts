@@ -12,7 +12,8 @@ export async function saveTheme(
   const u = await requireUser();
   const valid = schema.safeParse(config);
   if (!valid.success || typeof id !== "string" || id.length > 100) return false;
-  const json = JSON.stringify(valid.data);
+  if(valid.data.background.image?.dataUrl.startsWith("data:"))return false
+const json = JSON.stringify(valid.data);
   if (mode === "apply") {
     await query(
       sql`update user_settings set theme=${json},updated_at=current_timestamp where user_id=${u.id}`,
@@ -21,7 +22,7 @@ export async function saveTheme(
       "lifeos-theme",
       JSON.stringify({
         ...valid.data,
-        name: "Cached",
+        name:valid.data.name,avatar:undefined,favourites:[],schedule:[],
         custom: undefined,
         background: { ...valid.data.background, image: undefined },
       }),
