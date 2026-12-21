@@ -1,4 +1,5 @@
 "use client";
+import {Select,DatePicker} from './ui/Kit'
 import { preview as previewData } from "@/lib/optimistic";
 import {
   useOptimistic,
@@ -785,19 +786,19 @@ export default function Dashboard({
               <>
                 <label>
                   Goal
-                  <select name="goal" defaultValue={current?.goal_id || goal}>
+                  <Select name="goal" defaultValue={current?.goal_id || goal}>
                     <option value="">None</option>
                     {goals.map((g) => (
                       <option key={g.id} value={g.id}>
                         {g.title}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
                 <div className="row">
                   <label>
                     Priority
-                    <select
+                    <Select
                       name="priority"
                       defaultValue={current?.priority || ""}
                     >
@@ -805,7 +806,7 @@ export default function Dashboard({
                       <option>1</option>
                       <option>2</option>
                       <option>3</option>
-                    </select>
+                    </Select>
                   </label>
                   <label>
                     Minutes
@@ -828,7 +829,7 @@ export default function Dashboard({
                 </label>
                 <label>
                   Area
-                  <select name="category" defaultValue={target?.category}>
+                  <Select name="category" defaultValue={target?.category}>
                     {[
                       "career",
                       "education",
@@ -840,7 +841,7 @@ export default function Dashboard({
                     ].map((c) => (
                       <option key={c}>{c}</option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
               </>
             )}
@@ -862,8 +863,7 @@ export default function Dashboard({
             {["Task", "Goal", "Milestone"].includes(editor) && (
               <label>
                 Target date
-                <input
-                  type="date"
+                <DatePicker
                   name="date"
                   defaultValue={current?.due || target?.target_date || ""}
                 />
@@ -878,7 +878,7 @@ export default function Dashboard({
                 {["mood", "energy"].map((k) => (
                   <label key={k}>
                     {k}
-                    <select
+                    <Select
                       name={k}
                       defaultValue={
                         (k === "mood" ? day?.mood : day?.energy) || 3
@@ -887,7 +887,7 @@ export default function Dashboard({
                       {[1, 2, 3, 4, 5].map((n) => (
                         <option key={n}>{n}</option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                 ))}
                 <label>

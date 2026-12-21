@@ -37,3 +37,4 @@ export default async function Layout({
 }
 
 import "./finish.css";
+import "./kit.css";

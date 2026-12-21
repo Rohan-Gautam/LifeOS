@@ -1,4 +1,5 @@
 "use client";
+import {Select,Switch,Slider,ColorField} from './ui/Kit'
 import { useEffect, useState, useTransition } from "react";
 import {
   presets,
@@ -114,11 +115,7 @@ export default function ThemeStudio({
     return (
       <label key={path}>
         <span>{label(path)}</span>
-        <input
-          type="checkbox"
-          checked={!!value(path)}
-          onChange={(e) => patch(path, e.target.checked)}
-        />
+        <Switch checked={!!value(path)} onCheckedChange={v=>patch(path,v)}/>
       </label>
     );
   }
@@ -126,14 +123,14 @@ export default function ThemeStudio({
     return (
       <label key={path}>
         {name}
-        <select
+        <Select
           value={String(value(path))}
           onChange={(e) => patch(path, e.target.value)}
         >
           {options.map((o) => (
             <option key={o}>{o}</option>
           ))}
-        </select>
+        </Select>
       </label>
     );
   }
@@ -143,14 +140,7 @@ export default function ThemeStudio({
       <div key={path} className="slider">
         <label>
           {label(path)}
-          <input
-            type="range"
-            min={min}
-            max={max}
-            step={step}
-            value={v}
-            onChange={(e) => patch(path, Number(e.target.value))}
-          />
+          <Slider label={label(path)} min={min} max={max} step={step} value={[v]} change={([n])=>patch(path,n)}/>
         </label>
         <input
           aria-label={label(path) + " value"}
@@ -181,11 +171,7 @@ export default function ThemeStudio({
         </summary>
         <label>
           {name}
-          <input
-            type="color"
-            value={v}
-            onChange={(e) => patch(path, e.target.value)}
-          />
+          <ColorField value={v} change={v=>patch(path,v)}/>
         </label>
         <label>
           Hex
@@ -202,20 +188,7 @@ export default function ThemeStudio({
         {["Lightness", "Chroma", "Hue"].map((s, i) => (
           <label key={s}>
             {s}
-            <input
-              type="range"
-              min="0"
-              max={[1, 0.4, 360][i]}
-              step={i === 2 ? 1 : 0.001}
-              value={[L, C, H][i]}
-              onChange={(e) => {
-                const n = Number(e.target.value);
-                patch(
-                  path,
-                  color(i === 0 ? n : L, i === 1 ? n : C, i === 2 ? n : H),
-                );
-              }}
-            />
+            <Slider label={s} max={[1,.4,360][i]} step={i===2?1:.001} value={[[L,C,H][i]]} change={([n])=>patch(path,color(i===0?n:L,i===1?n:C,i===2?n:H))}/>
           </label>
         ))}
       </details>

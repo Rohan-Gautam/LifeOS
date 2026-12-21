@@ -44,7 +44,7 @@ test("owner session", async ({ page }) => {
     .click();
   await page.getByLabel("Accent", { exact: true }).fill("#facade");
   await page.getByText("Glass", { exact: true }).click();
-  await page.getByLabel("Opacity", { exact: true }).fill("0.91");
+  await page.getByLabel("Opacity value").fill("0.91");await page.getByLabel("Opacity value").blur();
   await click("Save theme");
   await expect(page.getByText("Theme saved", { exact: true })).toBeVisible();
   await page.reload();

@@ -22,7 +22,7 @@ test("autosave survives reload without pressing save", async ({
     .click();
   await page.getByLabel("Accent", { exact: true }).fill("#22cc88");
   await page.getByText("Glass", { exact: true }).click();
-  await page.getByLabel("Opacity", { exact: true }).fill("0.92");
+  await page.getByLabel("Opacity value").fill("0.92");await page.getByLabel("Opacity value").blur();
   await expect(page.locator("section.studio")).toHaveAttribute(
     "data-dirty",
     "false",

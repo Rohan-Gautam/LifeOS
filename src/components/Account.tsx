@@ -1,4 +1,5 @@
 "use client";
+import {Select,TimePicker,Switch} from './ui/Kit'
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { logout, changePassword } from "@/app/auth";
@@ -87,10 +88,10 @@ export function Account({
           </label>
           <label>
             Start of week
-            <select name="weekStart" defaultValue={p.weekStart}>
+            <Select name="weekStart" defaultValue={p.weekStart}>
               <option>Monday</option>
               <option>Sunday</option>
-            </select>
+            </Select>
           </label>
           <label>
             Weekly application target
@@ -114,15 +115,15 @@ export function Account({
           </label>
           <label>
             Quiet hours begin
-            <input type="time" name="quietStart" defaultValue={p.quietStart} />
+            <TimePicker name="quietStart" defaultValue={p.quietStart} />
           </label>
           <label>
             Quiet hours end
-            <input type="time" name="quietEnd" defaultValue={p.quietEnd} />
+            <TimePicker name="quietEnd" defaultValue={p.quietEnd} />
           </label>
           <label>
             Show scene
-            <input type="checkbox" name="scene" defaultChecked={p.scene} />
+            <Switch name="scene" defaultChecked={p.scene} />
           </label>
           <button disabled={busy}>Save preferences</button>
         </form>

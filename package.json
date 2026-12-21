@@ -3,10 +3,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "next build --webpack",
+    "build": "node scripts/controls.mjs && next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src tests && node scripts/colors.mjs",
+    "lint": "eslint src tests && node scripts/colors.mjs && node scripts/controls.mjs",
     "test": "vitest run tests/unit",
     "e2e": "playwright test tests/e2e",
     "generate": "drizzle-kit generate",
@@ -30,7 +30,9 @@
     "motion": "15.0.2",
     "next": "16.5.2",
     "prettier": "^3.10.3",
+    "radix-ui": "^1.9.1",
     "react": "19.3.1",
+    "react-day-picker": "^10.0.3",
     "react-dom": "19.3.1",
     "undici": "^7.30.5",
     "zod": "4.6.7"

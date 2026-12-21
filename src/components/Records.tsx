@@ -1,3 +1,4 @@
+import {Select,DatePicker} from './ui/Kit'
 import { useRef, useState, startTransition } from "react";
 import {
   areas,
@@ -180,12 +181,12 @@ export function RecordEditor({
               <label key={k}>
                 {title}
                 {options[k] ? (
-                  <select name={k} defaultValue={value || options[k][0]}>
+                  <Select name={k} defaultValue={value || options[k][0]}>
                     {options[k].map((o) => (
                       <option key={o}>{o}</option>
                     ))}
-                  </select>
-                ) : isReview || k === "notes" ? (
+                  </Select>
+                ) : type(k)==="date" ? <DatePicker name={k} defaultValue={value} required={k==="day_key"}/> : isReview || k === "notes" ? (
                   <textarea name={k} defaultValue={value} maxLength={1800} />
                 ) : (
                   <input
